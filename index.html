@@ -133,7 +133,7 @@ const LV=['Beginner','Novice','Intermediate','Advanced','Pro'];
 const LC=['#2f7a3e','#2a6497','#a35a00','#7d3a8c','#b3122e'];
 const TYPES=['Pony','Horse','Senior','Young'];
 const TDEF={Pony:{maxLessons:3,maxMinutes:120,maxRiderKg:55},Horse:{maxLessons:4,maxMinutes:180,maxRiderKg:100},Senior:{maxLessons:2,maxMinutes:60,maxRiderKg:85},Young:{maxLessons:2,maxMinutes:60,maxRiderKg:85}};
-const FREQ=['Once daily','Twice daily','Three times daily','Every other day','Weekly','As needed'];
+const FREQ=['Once daily','Twice daily','Three times daily','Every other day','Weekly','Single dose','As needed'];
 const RESTR=[['none','Normal work'],['light','Light work only'],['rest','Box rest, no work']];
 const COLS=['horses','riders','trainers','arenas','lessons','meds'];
 const S={};COLS.forEach(c=>S[c]=new Map());
@@ -302,9 +302,9 @@ function vPeople(){
 }
 function vArenas(){
   const as=all('arenas').sort(byName);
-  return `<div class="sec"><h2>Arenas</h2>${as.length?`<table class="stack"><thead><tr><th>Name</th><th>Type</th><th>Capacity</th><th>Booked on ${esc(short(st.date))}</th><th>Notes</th></tr></thead><tbody>${as.map(a=>{const ls=all('lessons').filter(l=>l.date===st.date&&l.arenaId===a.id),m=ls.reduce((s,l)=>s+(+l.minutes||0),0);return `<tr class="click" data-act="edit" data-c="arenas" data-id="${esc(a.id)}"><td><b>${esc(a.name)}</b></td><td>${esc(a.kind)}</td><td>${a.capacity?esc(a.capacity)+' riders':''}</td><td>${ls.length} lesson${ls.length===1?'':'s'}, ${Math.round(m/6)/10} h of 14</td><td>${esc(a.notes)}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">No arenas yet.</p>'}</div>`;
+  return `<div class="sec"><h2>Arenas</h2>${as.length?`<table class="stack"><thead><tr><th>Name</th><th>Type</th><th>Capacity</th><th>Booked on ${esc(short(st.date))}</th><th>Notes</th></tr></thead><tbody>${as.map(a=>{const ls=all('lessons').filter(l=>l.date===st.date&&l.arenaId===a.id),m=ls.reduce((s,l)=>s+(+l.minutes||0),0);return `<tr class="click" data-act="edit" data-c="arenas" data-id="${esc(a.id)}"><td><b>${esc(a.name)}</b></td><td>${esc(a.kind)}</td><td>${a.capacity?esc(a.capacity)+' riders':''}</td><td>${ls.length} lesson${ls.length===1?'':'s'}, ${Math.round(m/6)/10} h of 14</td><td>${esc(a.notes)}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">No arenas yet.</p>'}</div><div class="sec"><h2>Sample data</h2><p class="note">Replace everything with a sample farm: 4 arenas, 11 horses, 16 riders, 4 trainers, medication records and about three weeks of lessons (last week to two weeks ahead).</p><button class="del" data-act="reset">Reset to sample farm</button></div>`;
 }
-function dosesDue(m,d){const days=Math.round((pd(d)-pd(m.start))/864e5);return{'Once daily':1,'Twice daily':2,'Three times daily':3,'Every other day':days%2?0:1,'Weekly':days%7?0:1}[m.freq]||0}
+function dosesDue(m,d){const days=Math.round((pd(d)-pd(m.start))/864e5);return{'Once daily':1,'Twice daily':2,'Three times daily':3,'Every other day':days%2?0:1,'Weekly':days%7?0:1,'Single dose':days?0:1}[m.freq]||0}
 const givenOn=(m,d)=>(m.log||[]).filter(e=>ymd(new Date(e.t))===d);
 function vHealth(){
   const d=st.date,ms=all('meds').filter(m=>!st.hfilter||m.horseId===st.hfilter);
@@ -390,26 +390,75 @@ document.addEventListener('click',async e=>{
   else if(act==='fs'){try{await document.documentElement.requestFullscreen()}catch(err){toast('Full screen is blocked here; use the browser or TV full screen key')}}
   else if(act==='exit'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});location.hash='schedule'}
   else if(act==='sample'){a.disabled=true;await loadSample()}
+  else if(act==='reset'){if(a.dataset.armed){a.disabled=true;a.textContent='Resetting…';await resetSample()}else{a.dataset.armed='1';a.textContent='Tap again to delete everything';setTimeout(()=>{if(a.isConnected&&!a.disabled){delete a.dataset.armed;a.textContent='Reset to sample farm'}},4000)}}
 });
 setInterval(()=>{if(dlg.open)return;if(st.view==='display'||(st.view==='schedule'&&st.date===today()))render()},30000);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(st.view==='schedule'&&!st.layout&&!dlg.open)render()},200)});
 
-async function loadSample(){
+const RID=/^[athrm]\d+$/;
+function buildSample(){
   const T=today(),D=n=>addD(T,n);
-  const A=[['a1','Main indoor','Indoor',5],['a2','Jumping ring','Jumping ring',5],['a3','Round pen','Round pen',1]].map(([id,name,kind,capacity])=>({id,name,kind,capacity,notes:''}));
-  const TR=[['t1','Maya Okafor',LV],['t2','Jonas Lind',LV.slice(0,3)],['t3','Priya Raman',LV.slice(2)],['t4','Sam Carter',LV.slice(0,2)]].map(([id,name,levels])=>({id,name,levels,contact:'',notes:''}));
-  const R=[['r1','Ella','Beginner',32],['r2','Noah','Beginner',38],['r3','Sofia','Novice',52],['r4','Liam','Novice',70],['r5','Ava','Intermediate',58],['r6','Ben','Intermediate',82],['r7','Grace','Advanced',61],['r8','Marco','Pro',74]].map(([id,name,level,weightKg])=>({id,name,level,weightKg,contact:'',notes:''}));
-  const H=[['h1','Biscuit','Pony','Welsh section B, dun',14,LV.slice(0,2),3,120,45],['h2','Pepper','Pony','Connemara, grey',9,LV.slice(0,3),3,120,55],['h3','Duke','Horse','Irish Draught, bay',11,LV.slice(1,4),4,180,95],['h4','Willow','Horse','Warmblood, chestnut',8,LV.slice(2),4,180,90],['h5','Major','Senior','Cob, piebald',23,LV.slice(0,2),2,60,90],['h6','Comet','Young','Thoroughbred, bay',4,LV.slice(3),2,60,80],['h7','Hazel','Horse','Quarter Horse, sorrel',12,LV.slice(0,3),4,180,100],['h8','Toffee','Senior','Shetland cross, palomino',21,['Beginner'],2,60,40],['h9','Rosie','Horse','Appaloosa, leopard spot',13,LV.slice(0,3),4,180,95]].map(([id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg])=>({id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg,active:true,notes:''}));
+  COLS.forEach(c=>S[c]=new Map());
+  const add=(c,o)=>{o.sample=true;S[c].set(o.id,o);return o};
+  [['a1','Main indoor','Indoor',5],['a2','Jumping ring','Jumping ring',5],['a3','Round pen','Round pen',1],['a4','Outdoor arena','Outdoor',5]].forEach(([id,name,kind,capacity])=>add('arenas',{id,name,kind,capacity,notes:''}));
+  [['t1','Maya Okafor',LV],['t2','Jonas Lind',LV.slice(0,3)],['t3','Priya Raman',LV.slice(2)],['t4','Sam Carter',LV.slice(0,2)]].forEach(([id,name,levels])=>add('trainers',{id,name,levels,contact:'',notes:''}));
+  [['r1','Ella','Beginner',32],['r2','Noah','Beginner',38],['r3','Sofia','Novice',52],['r4','Liam','Novice',70],['r5','Ava','Intermediate',58],['r6','Ben','Intermediate',82],['r7','Grace','Advanced',61],['r8','Marco','Pro',74],['r9','Mia','Beginner',30],['r10','Oliver','Beginner',45],['r11','Chloe','Novice',48],['r12','Lucas','Novice',66],['r13','Zara','Intermediate',55],['r14','Ethan','Intermediate',72],['r15','Isla','Advanced',57],['r16','Hannah','Pro',63]].forEach(([id,name,level,weightKg])=>add('riders',{id,name,level,weightKg,contact:'',notes:''}));
+  [['h1','Biscuit','Pony','Welsh section B, dun',14,LV.slice(0,2),3,120,45],['h2','Pepper','Pony','Connemara, grey',9,LV.slice(0,3),3,120,55],['h3','Duke','Horse','Irish Draught, bay',11,LV.slice(1,4),4,180,95],['h4','Willow','Horse','Warmblood, chestnut',8,LV.slice(2),4,180,90],['h5','Major','Senior','Cob, piebald',23,LV.slice(0,2),2,60,90],['h6','Comet','Young','Thoroughbred, bay',4,LV.slice(3),2,60,80],['h7','Hazel','Horse','Quarter Horse, sorrel',12,LV.slice(0,3),4,180,100],['h8','Toffee','Senior','Shetland cross, palomino',21,['Beginner'],2,60,40],['h9','Rosie','Horse','Appaloosa, leopard spot',13,LV.slice(0,3),4,180,95],['h10','Bramble','Pony','New Forest, bay',12,LV.slice(0,2),3,120,50],['h11','Atlas','Horse','Hanoverian, dark bay',10,LV.slice(2),4,180,95]].forEach(([id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg])=>add('horses',{id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg,active:true,notes:''}));
   const yd=new Date();yd.setDate(yd.getDate()-1);yd.setHours(8,10,0,0);
-  const M=[{id:'m1',horseId:'h5',drug:'Phenylbutazone (bute)',dose:'1 g',route:'Oral',freq:'Once daily',start:D(-3),end:D(4),restriction:'light',vet:'Dr. Hale',notes:'With morning feed',log:[{t:yd.getTime()}]},
-    {id:'m2',horseId:'h4',drug:'Hoof abscess poultice',dose:'Change dressing',route:'Poultice or dressing',freq:'Twice daily',start:D(-1),end:D(2),restriction:'rest',vet:'Dr. Hale',notes:'Near fore',log:[]},
-    {id:'m3',horseId:'h8',drug:'Pergolide',dose:'1 mg',route:'Oral',freq:'Once daily',start:D(-200),end:'',restriction:'none',vet:'Dr. Hale',notes:'Long-term',log:[]}];
-  const Ls=(date,start,minutes,arenaId,trainerId,level,kind,pairs,title='')=>({id:uid(),date,start,minutes,arenaId,trainerId,level,kind,title,notes:'',pairs:pairs.map(([riderId,horseId])=>({riderId,horseId}))});
-  const L=[Ls(T,'09:00',60,'a1','t2','Beginner','Group',[['r1','h1'],['r2','h8']],'Little riders'),Ls(T,'10:00',45,'a3','t2','Novice','Private',[['r3','h2']]),Ls(T,'10:30',60,'a1','t1','Intermediate','Group',[['r5','h3'],['r6','h7']]),Ls(T,'10:30',45,'a1','t4','Novice','Private',[['r4','h9']]),Ls(T,'16:00',60,'a1','t1','Intermediate','Group',[['r5','h3'],['r6','h9']]),Ls(T,'11:00',60,'a2','t3','Advanced','Private',[['r7','h4']],'Grid work'),Ls(T,'14:00',30,'a3','t1','Pro','Training ride',[['','h6']],'Comet schooling'),Ls(T,'16:00',60,'a1','t2','Beginner','Group',[['r1','h1'],['r2','h5']]),Ls(T,'17:00',45,'a1','t2','Novice','Semi-private',[['r4','h5'],['r3','h7']]),Ls(T,'18:00',60,'a2','t3','Pro','Private',[['r8','h3']],'Course practice'),
-    Ls(D(1),'09:30',60,'a1','t1','Beginner','Group',[['r1','h1'],['r2','h7']]),Ls(D(1),'11:00',60,'a2','t3','Advanced','Private',[['r7','h3']]),Ls(D(1),'15:00',30,'a3','t1','Pro','Training ride',[['','h6']]),
-    Ls(D(-1),'10:00',60,'a1','t2','Novice','Group',[['r3','h2'],['r4','h7']]),Ls(D(-1),'12:00',90,'a2','t3','Pro','Clinic',[['r8','h4'],['r7','h3']])];
-  for(const[c,arr]of[['arenas',A],['trainers',TR],['riders',R],['horses',H],['meds',M],['lessons',L]])for(const o of arr)await put(c,o);
-  toast('Sample farm loaded. Edit or delete anything.');
+  [{id:'m1',horseId:'h5',drug:'Phenylbutazone (bute)',dose:'1 g',route:'Oral',freq:'Once daily',start:D(-3),end:D(4),restriction:'light',vet:'Dr. Hale',notes:'With morning feed',log:[{t:yd.getTime()}]},
+   {id:'m2',horseId:'h4',drug:'Hoof abscess poultice',dose:'Change dressing',route:'Poultice or dressing',freq:'Twice daily',start:D(-1),end:D(2),restriction:'rest',vet:'Dr. Hale',notes:'Near fore',log:[]},
+   {id:'m3',horseId:'h8',drug:'Pergolide',dose:'1 mg',route:'Oral',freq:'Once daily',start:D(-200),end:'',restriction:'none',vet:'Dr. Hale',notes:'Long-term',log:[]},
+   {id:'m4',horseId:'h6',drug:'Flu and tetanus vaccine',dose:'1 ml',route:'Injection',freq:'Single dose',start:D(6),end:D(7),restriction:'light',vet:'Dr. Hale',notes:'Light work for a day after',log:[]},
+   {id:'m5',horseId:'h3',drug:'Joint supplement',dose:'1 scoop',route:'Oral',freq:'Once daily',start:D(-30),end:'',restriction:'none',vet:'',notes:'Evening feed',log:[]},
+   {id:'m6',horseId:'h2',drug:'Antibiotic eye ointment',dose:'1 cm strip',route:'Eye or ear',freq:'Twice daily',start:D(2),end:D(8),restriction:'none',vet:'Dr. Hale',notes:'Left eye',log:[]}].forEach(m=>add('meds',m));
+  const L=(date,start,minutes,arenaId,trainerId,level,kind,pairs,title='')=>({id:uid(),date,start,minutes,arenaId,trainerId,level,kind,title,notes:'',pairs:pairs.map(([riderId,horseId])=>({riderId,horseId}))});
+  // Today: hand-made, with a few deliberate conflicts to show the checks
+  [L(T,'09:00',60,'a1','t4','Beginner','Group',[['r1','h1'],['r2','h8']],'Little riders'),L(T,'10:00',45,'a3','t2','Novice','Private',[['r3','h2']]),L(T,'10:30',60,'a1','t1','Intermediate','Group',[['r5','h3'],['r6','h7']]),L(T,'10:30',45,'a1','t2','Novice','Semi-private',[['r4','h9'],['r11','h10']]),L(T,'11:00',60,'a2','t3','Advanced','Private',[['r7','h4']],'Grid work'),L(T,'14:00',30,'a3','t1','Pro','Training ride',[['','h6']],'Comet schooling'),L(T,'16:00',60,'a1','t4','Beginner','Group',[['r9','h1'],['r10','h5']]),L(T,'16:00',60,'a1','t1','Intermediate','Group',[['r13','h9'],['r14','h11']]),L(T,'17:00',45,'a1','t2','Novice','Semi-private',[['r12','h5'],['r3','h7']]),L(T,'18:00',60,'a2','t3','Pro','Private',[['r8','h3']],'Course practice')].forEach(l=>add('lessons',l));
+  // Weekly timetable (0 = Sunday). Horses are matched automatically.
+  const W={
+    1:[['16:00',60,'a1','t4','Beginner','Group',['r9','r10','r1'],'After-school beginners'],['17:00',60,'a1','t2','Novice','Group',['r3','r11','r12']],['17:00',60,'a2','t3','Advanced','Private',['r15'],'Jumping'],['18:00',60,'a2','t3','Pro','Private',['r16']]],
+    2:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['10:00',60,'a4','t2','Intermediate','Group',['r5','r13','r14']],['16:00',45,'a1','t4','Beginner','Semi-private',['r2','r9']],['17:00',60,'a1','t1','Intermediate','Group',['r6','r13']],['17:00',45,'a3','t2','Novice','Private',['r4']],['18:00',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work']],
+    3:[['09:30',60,'a1','t1','Beginner','Private',['r10'],'Adult beginner'],['15:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',60,'a1','t4','Beginner','Group',['r1','r2','r9']],['16:00',60,'a4','t2','Novice','Group',['r3','r11']],['17:30',60,'a2','t3','Pro','Private',['r8']],['18:00',60,'a1','t1','Intermediate','Group',['r5','r14']]],
+    4:[['16:00',60,'a1','t4','Beginner','Group',['r1','r10']],['17:00',60,'a1','t2','Novice','Group',['r4','r12','r11']],['17:00',60,'a2','t1','Intermediate','Group',['r6','r13'],'Pole work'],['18:00',60,'a2','t3','Advanced','Private',['r7']]],
+    5:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',45,'a1','t4','Beginner','Semi-private',['r9','r2']],['17:00',60,'a1','t2','Novice','Group',['r3','r12']],['17:00',60,'a2','t3','Pro','Group',['r8','r16'],'Course practice']],
+    6:[['09:00',60,'a1','t4','Beginner','Group',['r1','r2','r9','r10'],'Little riders'],['09:00',60,'a4','t2','Novice','Group',['r3','r4','r11']],['10:30',60,'a1','t1','Intermediate','Group',['r5','r6','r13','r14']],['10:30',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work'],['12:00',90,'a2','t3','Pro','Clinic',['r8','r16'],'Jumping clinic'],['14:00',45,'a3','t2','Novice','Private',['r12']],['15:00',60,'a4','t4','Beginner','Hack',['r10','r9'],'Trail ride']],
+    0:[['10:00',60,'a1','t1','Intermediate','Group',['r13','r14']],['11:00',60,'a4','t4','Beginner','Group',['r1','r2']],['14:00',60,'a2','t3','Advanced','Private',['r15']]]
+  };
+  const hs=all('horses'),used={};
+  for(let n=-6;n<=13;n++){
+    if(!n)continue;
+    const date=D(n);
+    for(const[start,min,ar,tr,lvl,kind,riders,title]of W[pd(date).getDay()]){
+      const les=L(date,start,min,ar,tr,lvl,kind,[],title||'');
+      for(const rid of riders){
+        const cands=(rid?hs:hs.filter(h=>h.id==='h6')).map(h=>({h,p:horseDay(h.id,date).min/h.maxMinutes,w:(used[h.id]||0)/h.maxMinutes})).sort((a,b)=>a.p-b.p||a.w-b.w);
+        for(const{h}of cands){
+          const trial={...les,pairs:[...les.pairs,{riderId:rid,horseId:h.id}]};
+          const bad=issues(trial).some(([s,m])=>s==='err'||m.includes(h.name));
+          if(!bad){les.pairs=trial.pairs;used[h.id]=(used[h.id]||0)+min;break}
+        }
+      }
+      if(les.pairs.length&&!issues(les).some(i=>i[0]==='err'))add('lessons',les);
+    }
+  }
+  return COLS.flatMap(c=>all(c).map(o=>[c,o]));
+}
+async function writeAll(recs,del){
+  let done=0,fail=0;
+  if(mode==='db'){for(let i=0;i<recs.length;i+=10){await Promise.all(recs.slice(i,i+10).map(([c,o])=>(del?db.doc(c+'/'+o.id).delete():db.doc(c+'/'+o.id).set(o)).catch(()=>fail++)));done=Math.min(i+10,recs.length);toast(`${del?'Clearing':'Saving'} sample farm… ${done} of ${recs.length}`)}}
+  else saveLocal();
+  return fail;
+}
+async function loadSample(){
+  const recs=buildSample();render();
+  const fail=await writeAll(recs);
+  toast(fail?`Sample farm loaded, but ${fail} records didn't save. Try again.`:`Sample farm loaded: ${all('lessons').length} lessons over three weeks.`);
+}
+async function resetSample(){
+  const old=COLS.flatMap(c=>all(c).map(o=>[c,o]));
+  COLS.forEach(c=>S[c]=new Map());render();
+  await writeAll(old,true);
+  await loadSample();
 }
 route();init();
 }</script></body></html>
