@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stable manager</title>
-<meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
+<meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. An admin tab regenerates two weeks of lessons, backs up and restores data. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -124,7 +124,7 @@ body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="band"><div class="wrap top"><div><h1>Stable manager</h1><p id="status"></p></div>
-<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a></nav></div></header>
+<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Stable manager from its web address in Safari instead.</p></div></div></main>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" class="sm">Undo</button></div>
@@ -217,7 +217,7 @@ const errCount=l=>issues(l).filter(i=>i[0]==='err').length;
 const loadCls=p=>p>1?'over':p>=.75?'near':'ok';
 
 /* ---------- routing & tools ---------- */
-const VIEWS=['schedule','horses','people','arenas','health','display'];
+const VIEWS=['schedule','horses','people','arenas','health','admin','display'];
 const lay=()=>st.layout||(innerWidth<700?'list':'board');
 function route(){
   const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';document.body.classList.toggle('disp',st.view==='display');
@@ -227,6 +227,7 @@ function route(){
     horses:`<input type="search" id="q" placeholder="Search horses" aria-label="Search horses"><select id="ftype" aria-label="Type"><option value="">All types</option>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select><span class="sp"></span><button class="pri" data-act="new" data-c="horses">Add horse</button>`,
     people:`<input type="search" id="q" placeholder="Search people" aria-label="Search people"><span class="sp"></span><button data-act="new" data-c="trainers">Add trainer</button><button class="pri" data-act="new" data-c="riders">Add rider</button>`,
     display:`<button data-act="fs">Full screen</button><button data-act="exit">Exit display</button>`,
+    admin:``,
     arenas:`<span class="sp"></span><button class="pri" data-act="new" data-c="arenas">Add arena</button>`,
     health:`<input type="date" id="dpick" aria-label="Date"><select id="hfilter" aria-label="Horse"></select><span class="sp"></span><button class="pri" data-act="new" data-c="meds">Add medication</button>`}[st.view];
   $('#tools').innerHTML=T;
@@ -246,8 +247,8 @@ function render(){
   document.querySelectorAll('[data-act=lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lay()));
   const v=$('#view');
   if(st.view==='display'){v.innerHTML=vDisplay();return}
-  if(mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
-  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth}[st.view]();
+  if(st.view!=='admin'&&mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
+  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,admin:vAdmin}[st.view]();
 }
 function emptyFarm(){return `<div class="empty"><h2>Set up your farm</h2><p>Add your arenas, horses, riders and trainers, then book lessons on the day board. Or load a sample farm to try it out, and delete it later.</p><button class="pri" data-act="sample">Load sample farm</button> <button data-act="new" data-c="arenas">Add an arena</button> <button data-act="new" data-c="horses">Add a horse</button></div>`}
 
@@ -302,7 +303,7 @@ function vPeople(){
 }
 function vArenas(){
   const as=all('arenas').sort(byName);
-  return `<div class="sec"><h2>Arenas</h2>${as.length?`<table class="stack"><thead><tr><th>Name</th><th>Type</th><th>Capacity</th><th>Booked on ${esc(short(st.date))}</th><th>Notes</th></tr></thead><tbody>${as.map(a=>{const ls=all('lessons').filter(l=>l.date===st.date&&l.arenaId===a.id),m=ls.reduce((s,l)=>s+(+l.minutes||0),0);return `<tr class="click" data-act="edit" data-c="arenas" data-id="${esc(a.id)}"><td><b>${esc(a.name)}</b></td><td>${esc(a.kind)}</td><td>${a.capacity?esc(a.capacity)+' riders':''}</td><td>${ls.length} lesson${ls.length===1?'':'s'}, ${Math.round(m/6)/10} h of 14</td><td>${esc(a.notes)}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">No arenas yet.</p>'}</div><div class="sec"><h2>Sample data</h2><p class="note">Replace everything with a sample farm: 4 arenas, 11 horses, 16 riders, 4 trainers, medication records and about three weeks of lessons (last week to two weeks ahead).</p><button class="del" data-act="reset">Reset to sample farm</button></div>`;
+  return `<div class="sec"><h2>Arenas</h2>${as.length?`<table class="stack"><thead><tr><th>Name</th><th>Type</th><th>Capacity</th><th>Booked on ${esc(short(st.date))}</th><th>Notes</th></tr></thead><tbody>${as.map(a=>{const ls=all('lessons').filter(l=>l.date===st.date&&l.arenaId===a.id),m=ls.reduce((s,l)=>s+(+l.minutes||0),0);return `<tr class="click" data-act="edit" data-c="arenas" data-id="${esc(a.id)}"><td><b>${esc(a.name)}</b></td><td>${esc(a.kind)}</td><td>${a.capacity?esc(a.capacity)+' riders':''}</td><td>${ls.length} lesson${ls.length===1?'':'s'}, ${Math.round(m/6)/10} h of 14</td><td>${esc(a.notes)}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">No arenas yet.</p>'}</div>`;
 }
 function dosesDue(m,d){const days=Math.round((pd(d)-pd(m.start))/864e5);return{'Once daily':1,'Twice daily':2,'Three times daily':3,'Every other day':days%2?0:1,'Weekly':days%7?0:1,'Single dose':days?0:1}[m.freq]||0}
 const givenOn=(m,d)=>(m.log||[]).filter(e=>ymd(new Date(e.t))===d);
@@ -378,6 +379,7 @@ document.addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');
   if(!a){const td=e.target.closest('td.slot');if(td)openLesson(null,{arenaId:td.dataset.arena,start:hm(+td.dataset.h)});return}
   const{act,c,id}=a.dataset;
+  if(a.dataset.confirm&&!a.dataset.armed){const t=a.textContent;a.dataset.armed='1';a.textContent=a.dataset.confirm;setTimeout(()=>{if(a.isConnected&&!a.disabled){delete a.dataset.armed;a.textContent=t}},4000);return}
   if(act==='day'){const n=+a.dataset.n;st.date=n?addD(st.date,n):today();render()}
   else if(act==='lesson')openLesson(id||null);
   else if(act==='new')openForm(c);
@@ -390,12 +392,48 @@ document.addEventListener('click',async e=>{
   else if(act==='fs'){try{await document.documentElement.requestFullscreen()}catch(err){toast('Full screen is blocked here; use the browser or TV full screen key')}}
   else if(act==='exit'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});location.hash='schedule'}
   else if(act==='sample'){a.disabled=true;await loadSample()}
-  else if(act==='reset'){if(a.dataset.armed){a.disabled=true;a.textContent='Resetting…';await resetSample()}else{a.dataset.armed='1';a.textContent='Tap again to delete everything';setTimeout(()=>{if(a.isConnected&&!a.disabled){delete a.dataset.armed;a.textContent='Reset to sample farm'}},4000)}}
+  else if(act==='reset'){a.disabled=true;a.textContent='Resetting…';await resetSample()}
+  else if(act==='regen'){a.disabled=true;a.textContent='Regenerating…';await regenSchedule()}
+  else if(act==='wipe'){a.disabled=true;const f=await wipe();toast(f?`${f} records couldn't be deleted. Try again.`:'All data deleted')}
+  else if(act==='restore')openRestore();
+  else if(act==='backup'){try{await navigator.clipboard.writeText(backupJSON());toast('Backup copied. Paste it into Notes or an email to keep it.')}catch(err){toast('Copying is blocked here')}}
+  else if(act==='download'){const u=URL.createObjectURL(new Blob([backupJSON()],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`stable-backup-${today()}.json`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 });
 setInterval(()=>{if(dlg.open)return;if(st.view==='display'||(st.view==='schedule'&&st.date===today()))render()},30000);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(st.view==='schedule'&&!st.layout&&!dlg.open)render()},200)});
 
 const RID=/^[athrm]\d+$/;
+// Weekly timetable (0 = Sunday). Horses are matched automatically.
+const SW={
+  1:[['16:00',60,'a1','t4','Beginner','Group',['r9','r10','r1'],'After-school beginners'],['17:00',60,'a1','t2','Novice','Group',['r3','r11','r12']],['17:00',60,'a2','t3','Advanced','Private',['r15'],'Jumping'],['18:00',60,'a2','t3','Pro','Private',['r16']]],
+  2:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['10:00',60,'a4','t2','Intermediate','Group',['r5','r13','r14']],['16:00',45,'a1','t4','Beginner','Semi-private',['r2','r9']],['17:00',60,'a1','t1','Intermediate','Group',['r6','r13']],['17:00',45,'a3','t2','Novice','Private',['r4']],['18:00',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work']],
+  3:[['09:30',60,'a1','t1','Beginner','Private',['r10'],'Adult beginner'],['15:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',60,'a1','t4','Beginner','Group',['r1','r2','r9']],['16:00',60,'a4','t2','Novice','Group',['r3','r11']],['17:30',60,'a2','t3','Pro','Private',['r8']],['18:00',60,'a1','t1','Intermediate','Group',['r5','r14']]],
+  4:[['16:00',60,'a1','t4','Beginner','Group',['r1','r10']],['17:00',60,'a1','t2','Novice','Group',['r4','r12','r11']],['17:00',60,'a2','t1','Intermediate','Group',['r6','r13'],'Pole work'],['18:00',60,'a2','t3','Advanced','Private',['r7']]],
+  5:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',45,'a1','t4','Beginner','Semi-private',['r9','r2']],['17:00',60,'a1','t2','Novice','Group',['r3','r12']],['17:00',60,'a2','t3','Pro','Group',['r8','r16'],'Course practice']],
+  6:[['09:00',60,'a1','t4','Beginner','Group',['r1','r2','r9','r10'],'Little riders'],['09:00',60,'a4','t2','Novice','Group',['r3','r4','r11']],['10:30',60,'a1','t1','Intermediate','Group',['r5','r6','r13','r14']],['10:30',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work'],['12:00',90,'a2','t3','Pro','Clinic',['r8','r16'],'Jumping clinic'],['14:00',45,'a3','t2','Novice','Private',['r12']],['15:00',60,'a4','t4','Beginner','Hack',['r10','r9'],'Trail ride']],
+  0:[['10:00',60,'a1','t1','Intermediate','Group',['r13','r14']],['11:00',60,'a4','t4','Beginner','Group',['r1','r2']],['14:00',60,'a2','t3','Advanced','Private',['r15']]]
+};
+function genLessons(from,to,skipToday){
+  const T=today(),hs=all('horses').filter(h=>h.active!==false),used={},out=[];
+  for(let n=from;n<=to;n++){
+    if(skipToday&&!n)continue;
+    const date=addD(T,n);
+    for(const[start,min,ar,tr,lvl,kind,riders,title]of SW[pd(date).getDay()]){
+      if(!S.arenas.has(ar))continue;
+      const les={id:uid(),date,start,minutes:min,arenaId:ar,trainerId:S.trainers.has(tr)?tr:'',level:lvl,kind,title:title||'',notes:'',pairs:[],sample:true};
+      for(const rid of riders){
+        if(rid&&!S.riders.has(rid))continue;
+        const cands=(rid?hs:hs.filter(h=>h.id==='h6')).map(h=>({h,p:horseDay(h.id,date).min/(h.maxMinutes||180),w:(used[h.id]||0)/(h.maxMinutes||180)})).sort((a,b)=>a.p-b.p||a.w-b.w);
+        for(const{h}of cands){
+          const trial={...les,pairs:[...les.pairs,{riderId:rid,horseId:h.id}]};
+          if(!issues(trial).some(([s,m])=>s==='err'||m.includes(h.name))){les.pairs=trial.pairs;used[h.id]=(used[h.id]||0)+min;break}
+        }
+      }
+      if(les.pairs.length&&!issues(les).some(i=>i[0]==='err')){S.lessons.set(les.id,les);out.push(les)}
+    }
+  }
+  return out;
+}
 function buildSample(){
   const T=today(),D=n=>addD(T,n);
   COLS.forEach(c=>S[c]=new Map());
@@ -414,33 +452,7 @@ function buildSample(){
   const L=(date,start,minutes,arenaId,trainerId,level,kind,pairs,title='')=>({id:uid(),date,start,minutes,arenaId,trainerId,level,kind,title,notes:'',pairs:pairs.map(([riderId,horseId])=>({riderId,horseId}))});
   // Today: hand-made, with a few deliberate conflicts to show the checks
   [L(T,'09:00',60,'a1','t4','Beginner','Group',[['r1','h1'],['r2','h8']],'Little riders'),L(T,'10:00',45,'a3','t2','Novice','Private',[['r3','h2']]),L(T,'10:30',60,'a1','t1','Intermediate','Group',[['r5','h3'],['r6','h7']]),L(T,'10:30',45,'a1','t2','Novice','Semi-private',[['r4','h9'],['r11','h10']]),L(T,'11:00',60,'a2','t3','Advanced','Private',[['r7','h4']],'Grid work'),L(T,'14:00',30,'a3','t1','Pro','Training ride',[['','h6']],'Comet schooling'),L(T,'16:00',60,'a1','t4','Beginner','Group',[['r9','h1'],['r10','h5']]),L(T,'16:00',60,'a1','t1','Intermediate','Group',[['r13','h9'],['r14','h11']]),L(T,'17:00',45,'a1','t2','Novice','Semi-private',[['r12','h5'],['r3','h7']]),L(T,'18:00',60,'a2','t3','Pro','Private',[['r8','h3']],'Course practice')].forEach(l=>add('lessons',l));
-  // Weekly timetable (0 = Sunday). Horses are matched automatically.
-  const W={
-    1:[['16:00',60,'a1','t4','Beginner','Group',['r9','r10','r1'],'After-school beginners'],['17:00',60,'a1','t2','Novice','Group',['r3','r11','r12']],['17:00',60,'a2','t3','Advanced','Private',['r15'],'Jumping'],['18:00',60,'a2','t3','Pro','Private',['r16']]],
-    2:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['10:00',60,'a4','t2','Intermediate','Group',['r5','r13','r14']],['16:00',45,'a1','t4','Beginner','Semi-private',['r2','r9']],['17:00',60,'a1','t1','Intermediate','Group',['r6','r13']],['17:00',45,'a3','t2','Novice','Private',['r4']],['18:00',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work']],
-    3:[['09:30',60,'a1','t1','Beginner','Private',['r10'],'Adult beginner'],['15:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',60,'a1','t4','Beginner','Group',['r1','r2','r9']],['16:00',60,'a4','t2','Novice','Group',['r3','r11']],['17:30',60,'a2','t3','Pro','Private',['r8']],['18:00',60,'a1','t1','Intermediate','Group',['r5','r14']]],
-    4:[['16:00',60,'a1','t4','Beginner','Group',['r1','r10']],['17:00',60,'a1','t2','Novice','Group',['r4','r12','r11']],['17:00',60,'a2','t1','Intermediate','Group',['r6','r13'],'Pole work'],['18:00',60,'a2','t3','Advanced','Private',['r7']]],
-    5:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',45,'a1','t4','Beginner','Semi-private',['r9','r2']],['17:00',60,'a1','t2','Novice','Group',['r3','r12']],['17:00',60,'a2','t3','Pro','Group',['r8','r16'],'Course practice']],
-    6:[['09:00',60,'a1','t4','Beginner','Group',['r1','r2','r9','r10'],'Little riders'],['09:00',60,'a4','t2','Novice','Group',['r3','r4','r11']],['10:30',60,'a1','t1','Intermediate','Group',['r5','r6','r13','r14']],['10:30',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work'],['12:00',90,'a2','t3','Pro','Clinic',['r8','r16'],'Jumping clinic'],['14:00',45,'a3','t2','Novice','Private',['r12']],['15:00',60,'a4','t4','Beginner','Hack',['r10','r9'],'Trail ride']],
-    0:[['10:00',60,'a1','t1','Intermediate','Group',['r13','r14']],['11:00',60,'a4','t4','Beginner','Group',['r1','r2']],['14:00',60,'a2','t3','Advanced','Private',['r15']]]
-  };
-  const hs=all('horses'),used={};
-  for(let n=-6;n<=13;n++){
-    if(!n)continue;
-    const date=D(n);
-    for(const[start,min,ar,tr,lvl,kind,riders,title]of W[pd(date).getDay()]){
-      const les=L(date,start,min,ar,tr,lvl,kind,[],title||'');
-      for(const rid of riders){
-        const cands=(rid?hs:hs.filter(h=>h.id==='h6')).map(h=>({h,p:horseDay(h.id,date).min/h.maxMinutes,w:(used[h.id]||0)/h.maxMinutes})).sort((a,b)=>a.p-b.p||a.w-b.w);
-        for(const{h}of cands){
-          const trial={...les,pairs:[...les.pairs,{riderId:rid,horseId:h.id}]};
-          const bad=issues(trial).some(([s,m])=>s==='err'||m.includes(h.name));
-          if(!bad){les.pairs=trial.pairs;used[h.id]=(used[h.id]||0)+min;break}
-        }
-      }
-      if(les.pairs.length&&!issues(les).some(i=>i[0]==='err'))add('lessons',les);
-    }
-  }
+  genLessons(-6,13,true);
   return COLS.flatMap(c=>all(c).map(o=>[c,o]));
 }
 async function writeAll(recs,del){
@@ -454,11 +466,45 @@ async function loadSample(){
   const fail=await writeAll(recs);
   toast(fail?`Sample farm loaded, but ${fail} records didn't save. Try again.`:`Sample farm loaded: ${all('lessons').length} lessons over three weeks.`);
 }
-async function resetSample(){
+async function wipe(){
   const old=COLS.flatMap(c=>all(c).map(o=>[c,o]));
   COLS.forEach(c=>S[c]=new Map());render();
-  await writeAll(old,true);
-  await loadSample();
+  return writeAll(old,true);
+}
+async function resetSample(){await wipe();await loadSample()}
+async function regenSchedule(){
+  const T=today(),old=all('lessons').filter(l=>l.sample&&l.date>=T);
+  old.forEach(l=>S.lessons.delete(l.id));
+  const added=genLessons(0,13,false);render();
+  const f=(await writeAll(old.map(l=>['lessons',l]),true))+(await writeAll(added.map(l=>['lessons',l])));
+  toast(f?`Schedule regenerated, but ${f} changes didn't save. Try again.`:`Schedule regenerated: ${added.length} lessons over the next two weeks.`);
+}
+const backupJSON=()=>JSON.stringify({app:'stable-manager',version:1,exported:new Date().toISOString(),data:Object.fromEntries(COLS.map(c=>[c,all(c)]))});
+function openRestore(){
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>Restore from backup</h2><p class="note">Choose a backup file or paste the backup text. Restoring replaces all data in this portal.</p><label>Backup file<input type="file" id="rf" accept=".json,.txt,application/json,text/plain"></label><label>Or paste backup text<textarea id="rt" style="min-height:160px"></textarea></label><p id="ferr" class="note" style="color:var(--acc)"></p><div class="acts"><button type="button" data-x="cancel">Cancel</button><button class="pri" id="rbtn">Replace all data</button></div>`;
+  $('#rf').onchange=async e=>{const f=e.target.files[0];if(f)$('#rt').value=await f.text()};
+  frm.oninput=null;frm.onclick=e=>{if(e.target.dataset.x==='cancel')dlg.close()};
+  frm.onsubmit=async e=>{e.preventDefault();let o;
+    try{o=JSON.parse($('#rt').value)}catch(err){$('#ferr').textContent="That isn't a valid backup. Paste the whole backup text, or choose the backup file.";return}
+    const d=o&&o.data;if(!d||!COLS.some(c=>Array.isArray(d[c]))){$('#ferr').textContent="That isn't a Stable manager backup.";return}
+    const recs=COLS.flatMap(c=>(Array.isArray(d[c])?d[c]:[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[\w-]{1,64}$/.test(x.id)).map(x=>[c,x]));
+    const b=$('#rbtn');if(!b.dataset.armed){b.dataset.armed='1';b.textContent=`Tap again: replace everything with ${recs.length} records`;return}
+    dlg.close();await wipe();recs.forEach(([c,x])=>S[c].set(x.id,x));render();
+    const f=await writeAll(recs);toast(f?`Restored, but ${f} records didn't save. Try again.`:`Restored ${recs.length} records.`)};
+  dlg.showModal();
+}
+function vAdmin(){
+  const n=c=>S[c].size,up=all('lessons').filter(l=>l.date>=today()&&l.date<=addD(today(),13)).length,local=!window.claude;
+  const card=(t,d,btn)=>`<div class="card"><h3>${t}</h3><p class="m" style="margin:0 0 6px">${d}</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto">${btn}</div></div>`;
+  return `<div class="sec"><h2>Admin</h2><p class="note">${mode==='db'?'Data is shared with everyone who can open this portal, so these actions change it for everyone.':'Data is saved on this device only.'}</p><div class="kpis">${[['horses','horses'],['riders','riders'],['trainers','trainers'],['arenas','arenas'],['meds','medication records']].map(([c,l])=>`<div><b>${n(c)}</b><span>${l}</span></div>`).join('')}<div><b>${up}</b><span>lessons in the next two weeks</span></div></div></div>
+  <h2 style="margin-bottom:12px">Schedule and sample data</h2><div class="cards">
+  ${card('Regenerate the next two weeks','Replaces generated lessons from today on with a fresh two-week timetable, matched to your current horses and riders. Lessons you added yourself are kept.','<button class="pri" data-act="regen" data-confirm="Tap again to regenerate">Regenerate schedule</button>')}
+  ${card('Reset to sample farm','Deletes everything and loads the sample farm: 4 arenas, 11 horses, 16 riders, 4 trainers, medication records and about three weeks of lessons.','<button class="del" data-act="reset" data-confirm="Tap again to delete everything">Reset to sample farm</button>')}
+  </div><h2 style="margin-bottom:12px">Backup</h2><div class="cards">
+  ${card('Back up','Copies all data as text you can paste into Notes or an email'+(local?', or saves it as a file':'')+'. Use it to move data to another device.',`<button data-act="backup">Copy backup</button>${local?' <button data-act="download">Save backup file</button>':''}`)}
+  ${card('Restore','Replaces all data with a backup from this or another device.','<button data-act="restore">Restore from backup</button>')}
+  ${card('Delete all data','Removes every horse, rider, trainer, arena, lesson and medication record.','<button class="del" data-act="wipe" data-confirm="Tap again to delete everything">Delete all data</button>')}
+  </div>`;
 }
 route();init();
 }</script></body></html>
