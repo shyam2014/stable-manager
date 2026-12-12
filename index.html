@@ -403,33 +403,56 @@ setInterval(()=>{if(dlg.open)return;if(st.view==='display'||(st.view==='schedule
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(st.view==='schedule'&&!st.layout&&!dlg.open)render()},200)});
 
 const RID=/^[athrm]\d+$/;
-// Weekly timetable (0 = Sunday). Horses are matched automatically.
-const SW={
-  1:[['16:00',60,'a1','t4','Beginner','Group',['r9','r10','r1'],'After-school beginners'],['17:00',60,'a1','t2','Novice','Group',['r3','r11','r12']],['17:00',60,'a2','t3','Advanced','Private',['r15'],'Jumping'],['18:00',60,'a2','t3','Pro','Private',['r16']]],
-  2:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['10:00',60,'a4','t2','Intermediate','Group',['r5','r13','r14']],['16:00',45,'a1','t4','Beginner','Semi-private',['r2','r9']],['17:00',60,'a1','t1','Intermediate','Group',['r6','r13']],['17:00',45,'a3','t2','Novice','Private',['r4']],['18:00',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work']],
-  3:[['09:30',60,'a1','t1','Beginner','Private',['r10'],'Adult beginner'],['15:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',60,'a1','t4','Beginner','Group',['r1','r2','r9']],['16:00',60,'a4','t2','Novice','Group',['r3','r11']],['17:30',60,'a2','t3','Pro','Private',['r8']],['18:00',60,'a1','t1','Intermediate','Group',['r5','r14']]],
-  4:[['16:00',60,'a1','t4','Beginner','Group',['r1','r10']],['17:00',60,'a1','t2','Novice','Group',['r4','r12','r11']],['17:00',60,'a2','t1','Intermediate','Group',['r6','r13'],'Pole work'],['18:00',60,'a2','t3','Advanced','Private',['r7']]],
-  5:[['09:00',30,'a3','t1','Pro','Training ride',[''],'Comet schooling'],['16:00',45,'a1','t4','Beginner','Semi-private',['r9','r2']],['17:00',60,'a1','t2','Novice','Group',['r3','r12']],['17:00',60,'a2','t3','Pro','Group',['r8','r16'],'Course practice']],
-  6:[['09:00',60,'a1','t4','Beginner','Group',['r1','r2','r9','r10'],'Little riders'],['09:00',60,'a4','t2','Novice','Group',['r3','r4','r11']],['10:30',60,'a1','t1','Intermediate','Group',['r5','r6','r13','r14']],['10:30',60,'a2','t3','Advanced','Group',['r7','r15'],'Grid work'],['12:00',90,'a2','t3','Pro','Clinic',['r8','r16'],'Jumping clinic'],['14:00',45,'a3','t2','Novice','Private',['r12']],['15:00',60,'a4','t4','Beginner','Hack',['r10','r9'],'Trail ride']],
-  0:[['10:00',60,'a1','t1','Intermediate','Group',['r13','r14']],['11:00',60,'a4','t4','Beginner','Group',['r1','r2']],['14:00',60,'a2','t3','Advanced','Private',['r15']]]
-};
+// Sample timetable: riders wanted per hour. Weekdays: 1–2 adults in the day, 3–4 after school. Weekends: 3–4 every hour.
+const SLOTS={wd:[[9,1],[10,2],[11,1],[12,1],[13,2],[14,1],[15,3],[16,4],[17,4],[18,3],[19,2]],we:[[8,3],[9,4],[10,4],[11,4],[12,3],[13,3],[14,4],[15,4],[16,3],[17,3]]};
+function seeded(str){let h=1779033703;for(const c of str)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function genLessons(from,to,skipToday){
   const T=today(),hs=all('horses').filter(h=>h.active!==false),used={},out=[];
+  const adult=r=>['Intermediate','Advanced','Pro'].includes(r.level)||+r.weightKg>=60;
   for(let n=from;n<=to;n++){
     if(skipToday&&!n)continue;
-    const date=addD(T,n);
-    for(const[start,min,ar,tr,lvl,kind,riders,title]of SW[pd(date).getDay()]){
-      if(!S.arenas.has(ar))continue;
-      const les={id:uid(),date,start,minutes:min,arenaId:ar,trainerId:S.trainers.has(tr)?tr:'',level:lvl,kind,title:title||'',notes:'',pairs:[],sample:true};
-      for(const rid of riders){
-        if(rid&&!S.riders.has(rid))continue;
-        const cands=(rid?hs:hs.filter(h=>h.id==='h6')).map(h=>({h,p:horseDay(h.id,date).min/(h.maxMinutes||180),w:(used[h.id]||0)/(h.maxMinutes||180)})).sort((a,b)=>a.p-b.p||a.w-b.w);
-        for(const{h}of cands){
-          const trial={...les,pairs:[...les.pairs,{riderId:rid,horseId:h.id}]};
-          if(!issues(trial).some(([s,m])=>s==='err'||m.includes(h.name))){les.pairs=trial.pairs;used[h.id]=(used[h.id]||0)+min;break}
+    const date=addD(T,n),dow=pd(date).getDay(),we=dow===0||dow===6,rnd=seeded(date),pick=a=>a[Math.floor(rnd()*a.length)];
+    const rodeToday=new Set(),dayL=()=>all('lessons').filter(l=>l.date===date);
+    for(const[h,want]of SLOTS[we?'we':'wd']){
+      const sizes=want>=4?(rnd()<.5?[2,2]:[3,1]):want===3?(rnd()<.5?[3]:[2,1]):[want];
+      for(let k=0;k<sizes.length;k++){
+        let size=sizes[k];
+        const start=hm(h*60+(k&&rnd()<.4?30:0));
+        // A young horse gets schooled by staff around midday on some weekdays
+        if(!we&&h===12&&rnd()<.5&&S.horses.get('h6')){
+          const tr=all('trainers').find(t=>(t.levels||[]).includes('Pro')&&!dayL().some(l=>l.trainerId===t.id&&overlap(l,{date,start,minutes:30})));
+          const les={id:uid(),date,start,minutes:30,arenaId:'a3',trainerId:tr?.id||'',level:'Pro',kind:'Training ride',title:'Comet schooling',notes:'',pairs:[{riderId:'',horseId:'h6'}],sample:true};
+          if(S.arenas.has('a3')&&!issues(les).some(i=>i[0]==='err')){S.lessons.set(les.id,les);out.push(les)}
+          continue;
+        }
+        const free=all('riders').filter(r=>!rodeToday.has(r.id)&&(we||h>=15||adult(r)));
+        const byLv=LV.map(l=>free.filter(r=>r.level===l));
+        let opts=LV.map((l,i)=>i).filter(i=>byLv[i].length>=size);
+        while(!opts.length&&size>1){size--;opts=LV.map((l,i)=>i).filter(i=>byLv[i].length>=size)}
+        if(!opts.length)continue;
+        const li=pick(opts.flatMap(i=>Array(byLv[i].length).fill(i))),lvl=LV[li];
+        const pool=byLv[li].slice().sort(()=>rnd()-.5).slice(0,size);
+        const minutes=size===1?45:60,kind=size===1?'Private':size===2?'Semi-private':'Group';
+        const title=li>=3&&size>1?pick(['Jumping','Grid work','Course practice']):li<=1&&size>2&&h<12?'Little riders':'';
+        const order=li>=3?['a2','a1','a4']:size===1?['a3','a1','a4','a2']:['a1','a4','a2'];
+        const probe={date,start,minutes};
+        const arena=order.map(id=>S.arenas.get(id)).filter(Boolean).find(a=>peakRiders(dayL().filter(l=>l.arenaId===a.id),toMin(start),toMin(start)+minutes)+size<=cap(a));
+        if(!arena)continue;
+        const tr=all('trainers').filter(t=>(t.levels||[]).includes(lvl)&&!dayL().some(l=>l.trainerId===t.id&&overlap(l,probe))).sort((a,b)=>dayL().filter(l=>l.trainerId===a.id).length-dayL().filter(l=>l.trainerId===b.id).length)[0];
+        if(!tr)continue;
+        const les={id:uid(),date,start,minutes,arenaId:arena.id,trainerId:tr.id,level:lvl,kind,title,notes:'',pairs:[],sample:true};
+        for(const r of pool){
+          const cands=hs.map(x=>({x,p:horseDay(x.id,date).min/(x.maxMinutes||180),w:(used[x.id]||0)/(x.maxMinutes||180)})).sort((a,b)=>a.p-b.p||a.w-b.w);
+          for(const{x}of cands){
+            const trial={...les,pairs:[...les.pairs,{riderId:r.id,horseId:x.id}]};
+            if(!issues(trial).some(([s,m])=>s==='err'||m.includes(x.name))){les.pairs=trial.pairs;used[x.id]=(used[x.id]||0)+minutes;break}
+          }
+        }
+        if(les.pairs.length&&!issues(les).some(i=>i[0]==='err')){
+          if(les.pairs.length===1&&kind!=='Private'){les.kind='Private';les.minutes=45}
+          if(!issues(les).some(i=>i[0]==='err')){S.lessons.set(les.id,les);out.push(les);les.pairs.forEach(p=>rodeToday.add(p.riderId))}
         }
       }
-      if(les.pairs.length&&!issues(les).some(i=>i[0]==='err')){S.lessons.set(les.id,les);out.push(les)}
     }
   }
   return out;
@@ -439,20 +462,33 @@ function buildSample(){
   COLS.forEach(c=>S[c]=new Map());
   const add=(c,o)=>{o.sample=true;S[c].set(o.id,o);return o};
   [['a1','Main indoor','Indoor',5],['a2','Jumping ring','Jumping ring',5],['a3','Round pen','Round pen',1],['a4','Outdoor arena','Outdoor',5]].forEach(([id,name,kind,capacity])=>add('arenas',{id,name,kind,capacity,notes:''}));
-  [['t1','Maya Okafor',LV],['t2','Jonas Lind',LV.slice(0,3)],['t3','Priya Raman',LV.slice(2)],['t4','Sam Carter',LV.slice(0,2)]].forEach(([id,name,levels])=>add('trainers',{id,name,levels,contact:'',notes:''}));
-  [['r1','Ella','Beginner',32],['r2','Noah','Beginner',38],['r3','Sofia','Novice',52],['r4','Liam','Novice',70],['r5','Ava','Intermediate',58],['r6','Ben','Intermediate',82],['r7','Grace','Advanced',61],['r8','Marco','Pro',74],['r9','Mia','Beginner',30],['r10','Oliver','Beginner',45],['r11','Chloe','Novice',48],['r12','Lucas','Novice',66],['r13','Zara','Intermediate',55],['r14','Ethan','Intermediate',72],['r15','Isla','Advanced',57],['r16','Hannah','Pro',63]].forEach(([id,name,level,weightKg])=>add('riders',{id,name,level,weightKg,contact:'',notes:''}));
-  [['h1','Biscuit','Pony','Welsh section B, dun',14,LV.slice(0,2),3,120,45],['h2','Pepper','Pony','Connemara, grey',9,LV.slice(0,3),3,120,55],['h3','Duke','Horse','Irish Draught, bay',11,LV.slice(1,4),4,180,95],['h4','Willow','Horse','Warmblood, chestnut',8,LV.slice(2),4,180,90],['h5','Major','Senior','Cob, piebald',23,LV.slice(0,2),2,60,90],['h6','Comet','Young','Thoroughbred, bay',4,LV.slice(3),2,60,80],['h7','Hazel','Horse','Quarter Horse, sorrel',12,LV.slice(0,3),4,180,100],['h8','Toffee','Senior','Shetland cross, palomino',21,['Beginner'],2,60,40],['h9','Rosie','Horse','Appaloosa, leopard spot',13,LV.slice(0,3),4,180,95],['h10','Bramble','Pony','New Forest, bay',12,LV.slice(0,2),3,120,50],['h11','Atlas','Horse','Hanoverian, dark bay',10,LV.slice(2),4,180,95]].forEach(([id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg])=>add('horses',{id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg,active:true,notes:''}));
+  [['t1','Maya Okafor',LV],['t2','Jonas Lind',LV.slice(0,3)],['t3','Priya Raman',LV.slice(2)],['t4','Sam Carter',LV.slice(0,2)],['t5','Leah Brooks',LV.slice(0,3)],['t6','Tom Hughes',LV.slice(1)]].forEach(([id,name,levels])=>add('trainers',{id,name,levels,contact:'',notes:''}));
+  const RN={Beginner:[['Ella',32],['Noah',38],['Mia',30],['Oliver',45],['Lily',28],['Jack',34],['Ruby',31],['Leo',36],['Evie',29],['Max',40],['Daisy',33],['Finn',37],['Grace B.',62],['Peter',78]],
+    Novice:[['Sofia',52],['Liam',70],['Chloe',48],['Lucas',66],['Amelia',44],['Harry',50],['Poppy',46],['Oscar',55],['Isabel',58],['Alfie',42],['Nora',61],['Sean',74]],
+    Intermediate:[['Ava',58],['Ben',82],['Zara',55],['Ethan',72],['Freya',57],['Henry',68],['Matilda',53],['Arjun',70],['Rosa',60],['Callum',76]],
+    Advanced:[['Grace',61],['Isla',57],['Thomas',73],['Layla',56],['Daniel',70],['Emma',59]],
+    Pro:[['Marco',74],['Hannah',63],['Olivia',58],['James',77]]};
+  let ri=0;LV.forEach(l=>RN[l].forEach(([name,weightKg])=>add('riders',{id:'r'+(++ri),name,level:l,weightKg,contact:'',notes:''})));
+  [['h1','Biscuit','Pony','Welsh section B, dun',14,LV.slice(0,2),3,120,45],['h2','Pepper','Pony','Connemara, grey',9,LV.slice(0,3),3,120,55],['h3','Duke','Horse','Irish Draught, bay',11,LV.slice(1,4),4,180,95],['h4','Willow','Horse','Warmblood, chestnut',8,LV.slice(2),4,180,90],['h5','Major','Senior','Cob, piebald',23,LV.slice(0,2),2,60,90],['h6','Comet','Young','Thoroughbred, bay',4,LV.slice(3),2,60,80],['h7','Hazel','Horse','Quarter Horse, sorrel',12,LV.slice(0,3),4,180,100],['h8','Toffee','Senior','Shetland cross, palomino',21,['Beginner'],2,60,40],['h9','Rosie','Horse','Appaloosa, leopard spot',13,LV.slice(0,3),4,180,95],['h10','Bramble','Pony','New Forest, bay',12,LV.slice(0,2),3,120,50],['h11','Atlas','Horse','Hanoverian, dark bay',10,LV.slice(2),4,180,95],
+   ['h12','Pip','Pony','Welsh section A, grey',11,LV.slice(0,2),3,120,40],['h13','Clover','Pony','Highland, dun',13,LV.slice(0,3),3,120,60],['h14','Nutmeg','Pony','Dartmoor, brown',15,['Beginner'],3,120,40],['h15','Maple','Horse','Cob, chestnut',12,LV.slice(0,3),4,180,105],['h16','Jasper','Horse','Irish Sport Horse, bay',9,LV.slice(1,4),4,180,95],['h17','Sable','Horse','Dutch Warmblood, black',10,LV.slice(2),4,180,90],['h18','Ranger','Horse','Clydesdale cross, bay roan',14,LV.slice(0,3),4,180,110],['h19','Indigo','Horse','Thoroughbred, dark bay',7,LV.slice(3),4,180,85],['h20','Fern','Horse','Haflinger, palomino',11,LV.slice(0,2),4,180,95]
+  ].forEach(([id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg])=>add('horses',{id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg,active:true,notes:''}));
   const yd=new Date();yd.setDate(yd.getDate()-1);yd.setHours(8,10,0,0);
   [{id:'m1',horseId:'h5',drug:'Phenylbutazone (bute)',dose:'1 g',route:'Oral',freq:'Once daily',start:D(-3),end:D(4),restriction:'light',vet:'Dr. Hale',notes:'With morning feed',log:[{t:yd.getTime()}]},
    {id:'m2',horseId:'h4',drug:'Hoof abscess poultice',dose:'Change dressing',route:'Poultice or dressing',freq:'Twice daily',start:D(-1),end:D(2),restriction:'rest',vet:'Dr. Hale',notes:'Near fore',log:[]},
    {id:'m3',horseId:'h8',drug:'Pergolide',dose:'1 mg',route:'Oral',freq:'Once daily',start:D(-200),end:'',restriction:'none',vet:'Dr. Hale',notes:'Long-term',log:[]},
    {id:'m4',horseId:'h6',drug:'Flu and tetanus vaccine',dose:'1 ml',route:'Injection',freq:'Single dose',start:D(6),end:D(7),restriction:'light',vet:'Dr. Hale',notes:'Light work for a day after',log:[]},
    {id:'m5',horseId:'h3',drug:'Joint supplement',dose:'1 scoop',route:'Oral',freq:'Once daily',start:D(-30),end:'',restriction:'none',vet:'',notes:'Evening feed',log:[]},
-   {id:'m6',horseId:'h2',drug:'Antibiotic eye ointment',dose:'1 cm strip',route:'Eye or ear',freq:'Twice daily',start:D(2),end:D(8),restriction:'none',vet:'Dr. Hale',notes:'Left eye',log:[]}].forEach(m=>add('meds',m));
-  const L=(date,start,minutes,arenaId,trainerId,level,kind,pairs,title='')=>({id:uid(),date,start,minutes,arenaId,trainerId,level,kind,title,notes:'',pairs:pairs.map(([riderId,horseId])=>({riderId,horseId}))});
-  // Today: hand-made, with a few deliberate conflicts to show the checks
-  [L(T,'09:00',60,'a1','t4','Beginner','Group',[['r1','h1'],['r2','h8']],'Little riders'),L(T,'10:00',45,'a3','t2','Novice','Private',[['r3','h2']]),L(T,'10:30',60,'a1','t1','Intermediate','Group',[['r5','h3'],['r6','h7']]),L(T,'10:30',45,'a1','t2','Novice','Semi-private',[['r4','h9'],['r11','h10']]),L(T,'11:00',60,'a2','t3','Advanced','Private',[['r7','h4']],'Grid work'),L(T,'14:00',30,'a3','t1','Pro','Training ride',[['','h6']],'Comet schooling'),L(T,'16:00',60,'a1','t4','Beginner','Group',[['r9','h1'],['r10','h5']]),L(T,'16:00',60,'a1','t1','Intermediate','Group',[['r13','h9'],['r14','h11']]),L(T,'17:00',45,'a1','t2','Novice','Semi-private',[['r12','h5'],['r3','h7']]),L(T,'18:00',60,'a2','t3','Pro','Private',[['r8','h3']],'Course practice')].forEach(l=>add('lessons',l));
-  genLessons(-6,13,true);
+   {id:'m6',horseId:'h2',drug:'Antibiotic eye ointment',dose:'1 cm strip',route:'Eye or ear',freq:'Twice daily',start:D(2),end:D(8),restriction:'none',vet:'Dr. Hale',notes:'Left eye',log:[]},
+   {id:'m7',horseId:'h16',drug:'Wormer (ivermectin)',dose:'1 syringe',route:'Oral',freq:'Single dose',start:D(3),end:D(3),restriction:'none',vet:'',notes:'Spring worming round',log:[]}].forEach(m=>add('meds',m));
+  genLessons(-6,13,false);
+  // Two deliberate conflicts today, to show the checks working
+  const demo=(start,arenaId,trainerId,level,kind,riderId,horseId,title)=>({id:uid(),date:T,start,minutes:45,arenaId,trainerId,level,kind,title,notes:'Deliberate conflict for the demo',pairs:[{riderId,horseId}],sample:true});
+  const busy=new Set(all('lessons').filter(l=>l.date===T).flatMap(l=>l.pairs.map(p=>p.riderId)));
+  const freeR=lv=>all('riders').filter(r=>r.level===lv&&!busy.has(r.id));
+  const adv=freeR('Advanced')[0],heavy=freeR('Novice').sort((a,b)=>b.weightKg-a.weightKg)[0];
+  const pony=all('horses').filter(h=>h.type==='Pony'&&heavy&&+h.maxRiderKg<+heavy.weightKg&&(h.levels||[]).includes('Novice')).sort((a,b)=>horseDay(a.id,T).min-horseDay(b.id,T).min)[0];
+  if(adv)add('lessons',demo('19:00','a2','t3','Advanced','Private',adv.id,'h4','Grid work'));
+  if(heavy&&pony&&horseDay(pony.id,T).min+45<=pony.maxMinutes&&horseDay(pony.id,T).n<pony.maxLessons)add('lessons',demo('19:00','a3','t6','Novice','Private',heavy.id,pony.id,''));
   return COLS.flatMap(c=>all(c).map(o=>[c,o]));
 }
 async function writeAll(recs,del){
@@ -499,7 +535,7 @@ function vAdmin(){
   return `<div class="sec"><h2>Admin</h2><p class="note">${mode==='db'?'Data is shared with everyone who can open this portal, so these actions change it for everyone.':'Data is saved on this device only.'}</p><div class="kpis">${[['horses','horses'],['riders','riders'],['trainers','trainers'],['arenas','arenas'],['meds','medication records']].map(([c,l])=>`<div><b>${n(c)}</b><span>${l}</span></div>`).join('')}<div><b>${up}</b><span>lessons in the next two weeks</span></div></div></div>
   <h2 style="margin-bottom:12px">Schedule and sample data</h2><div class="cards">
   ${card('Regenerate the next two weeks','Replaces generated lessons from today on with a fresh two-week timetable, matched to your current horses and riders. Lessons you added yourself are kept.','<button class="pri" data-act="regen" data-confirm="Tap again to regenerate">Regenerate schedule</button>')}
-  ${card('Reset to sample farm','Deletes everything and loads the sample farm: 4 arenas, 11 horses, 16 riders, 4 trainers, medication records and about three weeks of lessons.','<button class="del" data-act="reset" data-confirm="Tap again to delete everything">Reset to sample farm</button>')}
+  ${card('Reset to sample farm','Deletes everything and loads the sample farm: 4 arenas, 20 horses, 46 riders, 6 trainers, medication records and three weeks of lessons, busy almost every hour.','<button class="del" data-act="reset" data-confirm="Tap again to delete everything">Reset to sample farm</button>')}
   </div><h2 style="margin-bottom:12px">Backup</h2><div class="cards">
   ${card('Back up','Copies all data as text you can paste into Notes or an email'+(local?', or saves it as a file':'')+'. Use it to move data to another device.',`<button data-act="backup">Copy backup</button>${local?' <button data-act="download">Save backup file</button>':''}`)}
   ${card('Restore','Replaces all data with a backup from this or another device.','<button data-act="restore">Restore from backup</button>')}
