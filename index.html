@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stable manager</title>
-<meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. An admin tab regenerates two weeks of lessons, backs up and restores data. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
+<meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. An admin tab switches between admin and trainer views, regenerates two weeks of lessons, backs up and restores data. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -121,9 +121,12 @@ body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
 .tk b{font-size:1.15em}
 .dmuted{color:#bba895}
 @media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+#who{margin:6px 0 0;color:#f6ede2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#who:empty{display:none}#who button{background:transparent;color:#fff;border-color:#fff8;min-height:36px;font-size:14px}
+body.trainer nav a[href="#admin"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
+.chip.other{opacity:.38}.chip.mine{box-shadow:0 0 0 3px var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-<header class="band"><div class="wrap top"><div><h1>Stable manager</h1><p id="status"></p></div>
+<header class="band"><div class="wrap top"><div><h1>Stable manager</h1><p id="status"></p><p id="who"></p></div>
 <nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Stable manager from its web address in Safari instead.</p></div></div></main>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
@@ -153,7 +156,11 @@ const short=s=>pd(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric'
 const byName=(a,b)=>String(a.name).localeCompare(String(b.name));
 const all=c=>[...S[c].values()];
 const nm=(c,id)=>S[c].get(id)?.name||'';
-const st={date:today(),view:'schedule',q:'',ftype:'',hfilter:'',layout:''};
+const st={date:today(),view:'schedule',q:'',ftype:'',hfilter:'',layout:'',as:'',scope:'mine'};
+try{st.as=localStorage.getItem('stable-as')||''}catch(e){}
+const me=()=>st.as?S.trainers.get(st.as)||null:null;
+const myRiderIds=tid=>{const d=today();return new Set([...all('riders').filter(r=>r.trainerId===tid).map(r=>r.id),...all('lessons').filter(l=>l.trainerId===tid&&l.date>=d).flatMap(l=>(l.pairs||[]).map(p=>p.riderId))].filter(Boolean))};
+function lockForm(title){frm.querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);frm.querySelectorAll('[data-x=add],[data-x=rm],[data-x=del],.acts .pri').forEach(e=>e.remove());const c=frm.querySelector('[data-x=cancel]');if(c)c.textContent='Close';frm.querySelector('h2').textContent=title;frm.onsubmit=e=>e.preventDefault()}
 try{st.layout=localStorage.getItem('stable-layout')||''}catch(e){}
 let db=null,mode='loading',fresh=false,undo=null,tt;
 
@@ -220,10 +227,10 @@ const loadCls=p=>p>1?'over':p>=.75?'near':'ok';
 const VIEWS=['schedule','horses','people','arenas','health','admin','display'];
 const lay=()=>st.layout||(innerWidth<700?'list':'board');
 function route(){
-  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';document.body.classList.toggle('disp',st.view==='display');
+  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&st.view==='admin')st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.classList.toggle('disp',st.view==='display');
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+st.view));
   const T={
-    schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span><span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="lesson">New lesson</button>`,
+    schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span>${me()?'<span class="seg"><button data-act="scope" data-v="mine">My lessons</button><button data-act="scope" data-v="all">Everyone</button></span>':''}<span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="lesson">New lesson</button>`,
     horses:`<input type="search" id="q" placeholder="Search horses" aria-label="Search horses"><select id="ftype" aria-label="Type"><option value="">All types</option>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select><span class="sp"></span><button class="pri" data-act="new" data-c="horses">Add horse</button>`,
     people:`<input type="search" id="q" placeholder="Search people" aria-label="Search people"><span class="sp"></span><button data-act="new" data-c="trainers">Add trainer</button><button class="pri" data-act="new" data-c="riders">Add rider</button>`,
     display:`<button data-act="fs">Full screen</button><button data-act="exit">Exit display</button>`,
@@ -245,6 +252,8 @@ function render(){
   const dp=$('#dpick');if(dp&&document.activeElement!==dp)dp.value=st.date;
   const hf=$('#hfilter');if(hf&&document.activeElement!==hf){hf.innerHTML='<option value="">All horses</option>'+all('horses').sort(byName).map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');hf.value=st.hfilter}
   document.querySelectorAll('[data-act=lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lay()));
+  document.querySelectorAll('[data-act=scope]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.scope));
+  const T=me();$('#who').innerHTML=T?`<span>Trainer view: <b>${esc(T.name)}</b></span><button data-act="as" data-id="">Switch to admin</button>`:'';
   const v=$('#view');
   if(st.view==='display'){v.innerHTML=vDisplay();return}
   if(st.view!=='admin'&&mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
@@ -257,18 +266,20 @@ const cap=a=>+a?.capacity||5;
 function peakRiders(ls,from,to){let pk=0;for(let t=from;t<to;t+=5){const n=ls.filter(l=>toMin(l.start)<=t&&toMin(endOf(l))>t).reduce((s,l)=>s+(l.pairs||[]).length,0);if(n>pk)pk=n}return pk}
 function vSchedule(){
   const d=st.date,ar=all('arenas').sort(byName),ls=all('lessons').filter(l=>l.date===d).sort((a,b)=>toMin(a.start)-toMin(b.start));
-  const iss=ls.map(l=>[l,issues(l)]);const conf=iss.filter(([,i])=>i.some(x=>x[0]==='err')).length;
-  const riders=new Set(),horses=new Set();ls.forEach(l=>(l.pairs||[]).forEach(p=>{p.riderId&&riders.add(p.riderId);p.horseId&&horses.add(p.horseId)}));
+  const T=me(),focus=T&&st.scope!=='all',isMine=l=>!T||l.trainerId===T.id;
+  const iss=ls.map(l=>[l,issues(l)]);const conf=iss.filter(([l,i])=>isMine(l)&&i.some(x=>x[0]==='err')).length;
+  const riders=new Set(),horses=new Set();ls.filter(isMine).forEach(l=>(l.pairs||[]).forEach(p=>{p.riderId&&riders.add(p.riderId);p.horseId&&horses.add(p.horseId)}));
   const nowM=new Date().getHours()*60+new Date().getMinutes(),isT=d===today();
   const E=new Map(iss.map(([l,i])=>[l.id,i.filter(x=>x[0]==='err').length]));
-  const chip=l=>{const e=E.get(l.id);return `<button class="chip" data-act="lesson" data-id="${esc(l.id)}" style="background:${LC[Math.max(0,LV.indexOf(l.level))]}"><b>${l.start}–${endOf(l)} ${esc(l.title||l.kind||'Lesson')}</b><br>${esc(l.level)}${l.trainerId?' · '+esc(nm('trainers',l.trainerId)):''}${e?` <span class="bd">${e} conflict${e>1?'s':''}</span>`:''}<br>${(l.pairs||[]).map(p=>`${esc(nm('riders',p.riderId)||'Staff')} on ${esc(nm('horses',p.horseId)||'?')}`).join('<br>')}</button>`};
+  const chip=l=>{const e=E.get(l.id);return `<button class="chip${T?isMine(l)?(focus?'':' mine'):(focus?' other':''):''}" data-act="lesson" data-id="${esc(l.id)}" style="background:${LC[Math.max(0,LV.indexOf(l.level))]}"><b>${l.start}–${endOf(l)} ${esc(l.title||l.kind||'Lesson')}</b><br>${esc(l.level)}${l.trainerId?' · '+esc(nm('trainers',l.trainerId)):''}${e?` <span class="bd">${e} conflict${e>1?'s':''}</span>`:''}<br>${(l.pairs||[]).map(p=>`${esc(nm('riders',p.riderId)||'Staff')} on ${esc(nm('horses',p.horseId)||'?')}`).join('<br>')}</button>`};
   const rows=[];for(let h=H0;h<H1;h+=60)rows.push(h);
   const board=ar.length?`<div class="scroll"><table class="slots" style="min-width:${64+ar.length*190}px"><thead><tr><th>Time</th>${ar.map(a=>`<th>${esc(a.name)}<small>${esc(a.kind||'')} · up to ${cap(a)} rider${cap(a)==1?'':'s'}</small></th>`).join('')}</tr></thead><tbody>${rows.map(h=>`<tr${isT&&nowM>=h&&nowM<h+60?' class="nowr"':''}><th>${hm(h)}</th>${ar.map(a=>{
     const mine=ls.filter(l=>l.arenaId===a.id),st0=mine.filter(l=>toMin(l.start)>=h&&toMin(l.start)<h+60),cont=mine.filter(l=>toMin(l.start)<h&&toMin(endOf(l))>h),pk=peakRiders(mine,h,h+60),c=cap(a);
     return `<td class="slot" data-arena="${esc(a.id)}" data-h="${h}">${pk?`<div class="occ"><span>${pk}/${c} riders</span><div class="bar"><i class="${loadCls(pk/c)}" style="width:${Math.min(100,pk/c*100)}%"></i></div></div>`:''}${cont.map(l=>`<button class="cont" data-act="lesson" data-id="${esc(l.id)}">${esc(l.title||l.kind||'Lesson')} continues to ${endOf(l)}</button>`).join('')}${st0.map(chip).join('')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Tap an empty part of a slot to book it. Several trainers can share an arena at the same time, up to its rider limit. Colours show lesson level: ${LV.map((l,i)=>`<span class="tag" style="background:${LC[i]};color:#fff">${l}</span>`).join(' ')}</p>`:`<div class="empty"><p>Add an arena to start booking lessons.</p><button class="pri" data-act="new" data-c="arenas">Add arena</button></div>`;
-  const list=`<div class="ag">${ls.length?iss.map(([l,i])=>{const e=i.filter(x=>x[0]==='err').length,past=d===today()&&toMin(endOf(l))<=nowM;
+  const shown=iss.filter(([l])=>!focus||isMine(l));
+  const list=`<div class="ag">${shown.length?shown.map(([l,i])=>{const e=i.filter(x=>x[0]==='err').length,past=d===today()&&toMin(endOf(l))<=nowM;
     return `<button class="ali${past?' past':''}" data-act="lesson" data-id="${esc(l.id)}"><div class="t">${l.start}<small>${esc(l.minutes)} min</small></div><div><b>${esc(l.title||l.kind||'Lesson')}</b> <span class="tag" style="background:${LC[Math.max(0,LV.indexOf(l.level))]};color:#fff">${esc(l.level)}</span>${e?` <span class="tag rest">${e} conflict${e>1?'s':''}</span>`:''}<br><span class="note">${esc(nm('arenas',l.arenaId))}${l.trainerId?' · '+esc(nm('trainers',l.trainerId)):''}</span><br>${(l.pairs||[]).map(p=>`${esc(nm('riders',p.riderId)||'Staff')} on ${esc(nm('horses',p.horseId)||'?')}`).join(', ')}</div></button>`}).join(''):'<p class="note">No lessons booked on this day.</p>'}<button class="pri" data-act="lesson">New lesson</button></div>`;
-  return `<div class="sched"><section><h2>${esc(nice(d))}</h2><div class="kpis"><div><b>${ls.length}</b><span>lessons</span></div><div><b>${riders.size}</b><span>riders</span></div><div><b>${horses.size}</b><span>horses working</span></div><div class="${conf?'bad':''}"><b>${conf}</b><span>lessons with conflicts</span></div></div>${lay()==='list'?list:board}</section>${loadPanel(d)}</div>`;
+  return `<div class="sched"><section><h2>${T?esc(T.name)+'’s day · ':''}${esc(nice(d))}</h2><div class="kpis"><div><b>${ls.filter(isMine).length}</b><span>${T?'my lessons':'lessons'}</span></div><div><b>${riders.size}</b><span>${T?'my riders':'riders'}</span></div><div><b>${horses.size}</b><span>${T?'horses in my lessons':'horses working'}</span></div><div class="${conf?'bad':''}"><b>${conf}</b><span>${T?'my lessons with conflicts':'lessons with conflicts'}</span></div></div>${T&&focus?'<p class="note">Your lessons are in full colour; other trainers’ lessons are faded so you can still see how busy each arena is.</p>':''}${lay()==='list'?list:board}</section>${loadPanel(d)}</div>`;
 }
 function vDisplay(){
   const d=today(),n=new Date(),now=n.getHours()*60+n.getMinutes();
@@ -298,7 +309,14 @@ function vPeople(){
   const q=st.q.toLowerCase(),wk=weekOf(st.date),f=x=>!q||[x.name,x.level,x.contact].join(' ').toLowerCase().includes(q);
   const cnt=(key,id,days)=>all('lessons').filter(l=>days.includes(l.date)&&(key==='t'?l.trainerId===id:(l.pairs||[]).some(p=>p.riderId===id))).length;
   const rs=all('riders').filter(f).sort((a,b)=>LV.indexOf(a.level)-LV.indexOf(b.level)||byName(a,b)),ts=all('trainers').filter(f).sort(byName);
-  return `<div class="sec"><h2>Riders</h2>${rs.length?`<table class="stack"><thead><tr><th>Name</th><th>Level</th><th>Weight</th><th>Lessons this week</th><th>Contact</th></tr></thead><tbody>${rs.map(r=>`<tr class="click" data-act="edit" data-c="riders" data-id="${esc(r.id)}"><td><b>${esc(r.name)}</b></td><td><span class="tag" style="background:${LC[Math.max(0,LV.indexOf(r.level))]};color:#fff">${esc(r.level)}</span></td><td>${r.weightKg?esc(r.weightKg)+' kg':''}</td><td>${cnt('r',r.id,wk)}</td><td>${esc(r.contact)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No riders found.</p>'}</div>
+  const T=me();let mine='';
+  if(T){const my=myRiderIds(T.id),tl=all('lessons').filter(l=>l.trainerId===T.id),td=today(),wkAgo=addD(td,-7),ahead=addD(td,13);
+    const rows=rs.filter(r=>my.has(r.id)).map(r=>{const with_=tl.filter(l=>(l.pairs||[]).some(p=>p.riderId===r.id));
+      const past=with_.filter(l=>l.date>=wkAgo&&l.date<td).length,up=with_.filter(l=>l.date>=td&&l.date<=ahead).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+      const hc={};with_.forEach(l=>l.pairs.forEach(p=>{if(p.riderId===r.id&&p.horseId)hc[p.horseId]=(hc[p.horseId]||0)+1}));const fav=Object.entries(hc).sort((a,b)=>b[1]-a[1])[0];
+      return {r,past,up,fav}}).sort((a,b)=>(a.up[0]?(a.up[0].date+a.up[0].start):'~').localeCompare(b.up[0]?(b.up[0].date+b.up[0].start):'~'));
+    mine=`<div class="sec"><h2>My riders</h2><p class="note">Your regular riders, plus anyone booked with you from today on. Soonest lesson first.</p>${rows.length?`<table class="stack"><thead><tr><th>Rider</th><th>Level</th><th>With me: last 7 days</th><th>Next 2 weeks</th><th>Next lesson</th><th>Usual horse</th><th>Regular trainer</th></tr></thead><tbody>${rows.map(({r,past,up,fav})=>`<tr class="click" data-act="edit" data-c="riders" data-id="${esc(r.id)}"><td><b>${esc(r.name)}</b></td><td><span class="tag" style="background:${LC[Math.max(0,LV.indexOf(r.level))]};color:#fff">${esc(r.level)}</span></td><td>${past}</td><td>${up.length}</td><td>${up[0]?esc(short(up[0].date)+' '+up[0].start):'<span class="note">None booked</span>'}</td><td>${fav?esc(nm('horses',fav[0])):''}</td><td>${r.trainerId===T.id?'You':esc(nm('trainers',r.trainerId)||'None')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No riders in your lessons yet.</p>'}</div>`}
+  return mine+`<${T?'details class="sec"><summary>All riders ('+rs.length+')</summary':'div class="sec"'}><h2>Riders</h2>${rs.length?`<table class="stack"><thead><tr><th>Name</th><th>Level</th><th>Weight</th><th>Lessons this week</th><th>Contact</th></tr></thead><tbody>${rs.map(r=>`<tr class="click" data-act="edit" data-c="riders" data-id="${esc(r.id)}"><td><b>${esc(r.name)}</b></td><td><span class="tag" style="background:${LC[Math.max(0,LV.indexOf(r.level))]};color:#fff">${esc(r.level)}</span></td><td>${r.weightKg?esc(r.weightKg)+' kg':''}</td><td>${cnt('r',r.id,wk)}</td><td>${esc(r.contact)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No riders found.</p>'}</${T?'details':'div'}>
   <div class="sec"><h2>Trainers</h2>${ts.length?`<table class="stack"><thead><tr><th>Name</th><th>Teaches</th><th>Lessons on ${esc(short(st.date))}</th><th>This week</th><th>Contact</th></tr></thead><tbody>${ts.map(t=>`<tr class="click" data-act="edit" data-c="trainers" data-id="${esc(t.id)}"><td><b>${esc(t.name)}</b></td><td>${esc((t.levels||[]).join(', '))}</td><td>${cnt('t',t.id,[st.date])}</td><td>${cnt('t',t.id,wk)}</td><td>${esc(t.contact)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No trainers found.</p>'}</div>`;
 }
 function vArenas(){
@@ -319,15 +337,16 @@ function vHealth(){
 /* ---------- forms ---------- */
 const SCH={
  horses:{one:'horse',f:[['name','Name','text',1],['type','Type','select',TYPES],['breed','Breed and colour','text'],['age','Age (years)','number'],['levels','Suitable for','checks',LV],['maxLessons','Max sessions a day','number'],['maxMinutes','Max ridden minutes a day','number'],['maxRiderKg','Rider weight limit (kg)','number'],['active','In work','bool'],['notes','Notes: tack, quirks, feeding','area']]},
- riders:{one:'rider',f:[['name','Name','text',1],['level','Level','select',LV],['weightKg','Weight (kg), for horse limits','number'],['contact','Phone or email','text'],['notes','Notes','area']]},
+ riders:{one:'rider',f:[['name','Name','text',1],['level','Level','select',LV],['trainerId','Regular trainer','trainer'],['weightKg','Weight (kg), for horse limits','number'],['contact','Phone or email','text'],['notes','Notes','area']]},
  trainers:{one:'trainer',f:[['name','Name','text',1],['levels','Teaches','checks',LV],['contact','Phone or email','text'],['notes','Notes','area']]},
  arenas:{one:'arena',f:[['name','Name','text',1],['kind','Type','select',['Indoor','Outdoor','Jumping ring','Dressage arena','Round pen','Trail']],['capacity','Max riders at once (default 5)','number'],['notes','Notes: surface, lights','area']]},
  meds:{one:'medication',f:[['horseId','Horse','horse'],['drug','Medication or treatment','text',1],['dose','Dose','text'],['route','Route','select',['Oral','Injection','Topical','Eye or ear','Poultice or dressing','Other']],['freq','Frequency','select',FREQ],['start','Start date','date'],['end','End date (blank if ongoing)','date'],['restriction','Work restriction','select',RESTR],['vet','Prescribed by','text'],['notes','Notes','area']]}
 };
-const DEF={horses:()=>({type:'Horse',levels:LV.slice(0,3),active:true,...TDEF.Horse}),riders:()=>({level:'Beginner'}),trainers:()=>({levels:LV.slice()}),arenas:()=>({kind:'Indoor',capacity:5}),meds:()=>({freq:'Once daily',route:'Oral',start:st.date,restriction:'none',horseId:st.hfilter||''})};
+const DEF={horses:()=>({type:'Horse',levels:LV.slice(0,3),active:true,...TDEF.Horse}),riders:()=>({level:'Beginner',trainerId:st.as||''}),trainers:()=>({levels:LV.slice()}),arenas:()=>({kind:'Indoor',capacity:5}),meds:()=>({freq:'Once daily',route:'Oral',start:st.date,restriction:'none',horseId:st.hfilter||''})};
 function field([k,l,t,o],v){
   if(t==='select')return `<label>${l}<select name="${k}">${o.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}"${val===v?' selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
   if(t==='horse')return `<label>${l}<select name="${k}" required><option value="">Choose a horse</option>${all('horses').sort(byName).map(h=>`<option value="${esc(h.id)}"${h.id===v?' selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`;
+  if(t==='trainer')return `<label>${l}<select name="${k}"><option value="">None</option>${all('trainers').sort(byName).map(x=>`<option value="${esc(x.id)}"${x.id===v?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`;
   if(t==='checks')return `<fieldset><legend>${l}</legend>${o.map(x=>`<label><input type="checkbox" name="${k}" value="${esc(x)}"${(v||[]).includes(x)?' checked':''}>${esc(x)}</label>`).join('')}</fieldset>`;
   if(t==='bool')return `<label class="ck"><input type="checkbox" name="${k}"${v!==false?' checked':''}>${l}</label>`;
   if(t==='area')return `<label>${l}<textarea name="${k}">${esc(v)}</textarea></label>`;
@@ -349,14 +368,17 @@ function openForm(c,id){
     if(c==='meds'&&!n.start){n.start=today()}
     if(c==='meds'&&n.end&&n.end<n.start){$('#ferr').textContent='End date is before the start date.';return}
     dlg.close();save(c,n,`Saved ${n.name||n.drug}`)};
+  if(me()&&c!=='riders')lockForm(`${o.name||o.drug||'Record'} (view only)`);
   dlg.showModal();
 }
 function openLesson(id,pre){
-  const o=id?S.lessons.get(id):{id:uid(),date:st.date,start:'09:00',minutes:60,level:'Beginner',kind:'Group',arenaId:all('arenas').sort(byName)[0]?.id||'',trainerId:'',pairs:[{riderId:'',horseId:''}],...pre};if(!o)return;
+  const o=id?S.lessons.get(id):{id:uid(),date:st.date,start:'09:00',minutes:60,level:'Beginner',kind:'Group',arenaId:all('arenas').sort(byName)[0]?.id||'',trainerId:st.as&&me()?st.as:'',pairs:[{riderId:'',horseId:''}],...(me()&&!(me().levels||[]).includes('Beginner')?{level:me().levels[0]||'Beginner'}:{}),...pre};if(!o)return;
   const opt=(arr,v,empty)=>`${empty!=null?`<option value="">${empty}</option>`:''}${arr.map(([val,lab])=>`<option value="${esc(val)}"${val===v?' selected':''}>${esc(lab)}</option>`).join('')}`;
   const riders=all('riders').sort((a,b)=>LV.indexOf(a.level)-LV.indexOf(b.level)||byName(a,b)).map(r=>[r.id,`${r.name} (${r.level})`]);
   const horses=()=>all('horses').filter(h=>h.active!==false).sort(byName).map(h=>{const x=horseDay(h.id,frm.elements.date?.value||o.date,o.id),r=restrictionOf(h.id,frm.elements.date?.value||o.date);return[h.id,`${h.name} · ${h.type} · ${x.min}/${h.maxMinutes||'–'} min${r==='rest'?' · box rest':r==='light'?' · light work':''}`]});
-  const pairRow=p=>`<div class="pair"><select data-r aria-label="Rider">${opt(riders,p.riderId,'Staff or training ride')}</select><select data-h aria-label="Horse">${opt(horses(),p.horseId,'Choose horse')}</select><button type="button" data-x="rm" aria-label="Remove rider">✕</button></div>`;
+  const T=me(),my=T?myRiderIds(T.id):null;
+  const riderSel=v=>!T?opt(riders,v,'Staff or training ride'):`<option value="">Staff or training ride</option><optgroup label="My riders">${opt(riders.filter(r=>my.has(r[0])),v)}</optgroup><optgroup label="Other riders">${opt(riders.filter(r=>!my.has(r[0])),v)}</optgroup>`;
+  const pairRow=p=>`<div class="pair"><select data-r aria-label="Rider">${riderSel(p.riderId)}</select><select data-h aria-label="Horse">${opt(horses(),p.horseId,'Choose horse')}</select><button type="button" data-x="rm" aria-label="Remove rider">✕</button></div>`;
   frm.innerHTML=`<h2 tabindex="-1" autofocus>${id?'Edit':'New'} lesson</h2><label>Title (optional)<input name="title" value="${esc(o.title)}" placeholder="e.g. Saturday jumping group"></label>
   <div class="g2"><label>Date<input type="date" name="date" value="${esc(o.date)}"></label><label>Start<input type="time" name="start" step="900" value="${esc(o.start)}"></label><label>Length<select name="minutes">${[30,45,60,75,90,120].map(m=>`<option${m==o.minutes?' selected':''}>${m}</option>`).join('')}</select></label>
   <label>Arena<select name="arenaId">${opt(all('arenas').sort(byName).map(a=>[a.id,a.name]),o.arenaId,'Choose arena')}</select></label><label>Trainer<select name="trainerId">${opt(all('trainers').sort(byName).map(t=>[t.id,t.name]),o.trainerId,'No trainer')}</select></label>
@@ -371,7 +393,9 @@ function openLesson(id,pre){
   frm.oninput=e=>{if(e.target.name==='date'){frm.querySelectorAll('[data-h]').forEach(s=>{const v=s.value;s.innerHTML=opt(horses(),v,'Choose horse')})}check()};
   frm.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')dlg.close();if(x==='add'){$('#pairs').insertAdjacentHTML('beforeend',pairRow({}));check()}if(x==='rm'){e.target.closest('.pair').remove();check()}if(x==='del'){dlg.close();remove('lessons',id,'Lesson deleted')}};
   frm.onsubmit=e=>{e.preventDefault();const L=read();if(!L.arenaId){check();return}dlg.close();if(L.date!==st.date)st.date=L.date;save('lessons',L,'Lesson saved')};
-  check();dlg.showModal();
+  check();
+  if(T){frm.elements.trainerId.disabled=!!(o.trainerId===T.id||!id);if(id&&o.trainerId!==T.id)lockForm(`${nm('trainers',o.trainerId)||'Another trainer'}’s lesson (view only)`)}
+  dlg.showModal();
 }
 
 /* ---------- actions ---------- */
@@ -388,6 +412,8 @@ document.addEventListener('click',async e=>{
   else if(act==='copy'){const ls=all('lessons').filter(l=>l.date===st.date).sort((x,y)=>toMin(x.start)-toMin(y.start));
     const txt=`${nice(st.date)}\n`+ls.map(l=>`${l.start}–${endOf(l)} ${nm('arenas',l.arenaId)} · ${l.title||l.kind} (${l.level})${l.trainerId?' · '+nm('trainers',l.trainerId):''}\n   `+(l.pairs||[]).map(p=>`${nm('riders',p.riderId)||'Staff'} on ${nm('horses',p.horseId)||'?'}`).join(', ')).join('\n');
     try{await navigator.clipboard.writeText(txt||'No lessons');toast('Day plan copied')}catch(err){toast('Copying is blocked here')}}
+  else if(act==='as'){st.as=id||'';st.scope='mine';try{localStorage.setItem('stable-as',st.as)}catch(err){}toast(st.as?`Now viewing as ${nm('trainers',st.as)}`:'Now viewing as admin');if(location.hash!=='#schedule')location.hash='schedule';route()}
+  else if(act==='scope'){st.scope=a.dataset.v;render()}
   else if(act==='lay'){st.layout=a.dataset.v;try{localStorage.setItem('stable-layout',st.layout)}catch(err){}render()}
   else if(act==='fs'){try{await document.documentElement.requestFullscreen()}catch(err){toast('Full screen is blocked here; use the browser or TV full screen key')}}
   else if(act==='exit'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});location.hash='schedule'}
@@ -431,15 +457,19 @@ function genLessons(from,to,skipToday){
         while(!opts.length&&size>1){size--;opts=LV.map((l,i)=>i).filter(i=>byLv[i].length>=size)}
         if(!opts.length)continue;
         const li=pick(opts.flatMap(i=>Array(byLv[i].length).fill(i))),lvl=LV[li];
-        const pool=byLv[li].slice().sort(()=>rnd()-.5).slice(0,size);
+        const probe0={date,start,minutes:size===1?45:60};
+        const tFree=all('trainers').filter(t=>(t.levels||[]).includes(lvl)&&!dayL().some(l=>l.trainerId===t.id&&overlap(l,probe0)));
+        if(!tFree.length)continue;
+        const home=t=>byLv[li].filter(r=>r.trainerId===t.id).length,nT=t=>dayL().filter(l=>l.trainerId===t.id).length;
+        const tr=tFree.sort((a,b)=>home(b)-home(a)||nT(a)-nT(b))[0];
+        const sh=a=>a.slice().sort(()=>rnd()-.5);
+        const pool=[...sh(byLv[li].filter(r=>r.trainerId===tr.id)),...sh(byLv[li].filter(r=>r.trainerId!==tr.id))].slice(0,size);
         const minutes=size===1?45:60,kind=size===1?'Private':size===2?'Semi-private':'Group';
         const title=li>=3&&size>1?pick(['Jumping','Grid work','Course practice']):li<=1&&size>2&&h<12?'Little riders':'';
         const order=li>=3?['a2','a1','a4']:size===1?['a3','a1','a4','a2']:['a1','a4','a2'];
         const probe={date,start,minutes};
         const arena=order.map(id=>S.arenas.get(id)).filter(Boolean).find(a=>peakRiders(dayL().filter(l=>l.arenaId===a.id),toMin(start),toMin(start)+minutes)+size<=cap(a));
         if(!arena)continue;
-        const tr=all('trainers').filter(t=>(t.levels||[]).includes(lvl)&&!dayL().some(l=>l.trainerId===t.id&&overlap(l,probe))).sort((a,b)=>dayL().filter(l=>l.trainerId===a.id).length-dayL().filter(l=>l.trainerId===b.id).length)[0];
-        if(!tr)continue;
         const les={id:uid(),date,start,minutes,arenaId:arena.id,trainerId:tr.id,level:lvl,kind,title,notes:'',pairs:[],sample:true};
         for(const r of pool){
           const cands=hs.map(x=>({x,p:horseDay(x.id,date).min/(x.maxMinutes||180),w:(used[x.id]||0)/(x.maxMinutes||180)})).sort((a,b)=>a.p-b.p||a.w-b.w);
@@ -468,7 +498,7 @@ function buildSample(){
     Intermediate:[['Ava',58],['Ben',82],['Zara',55],['Ethan',72],['Freya',57],['Henry',68],['Matilda',53],['Arjun',70],['Rosa',60],['Callum',76]],
     Advanced:[['Grace',61],['Isla',57],['Thomas',73],['Layla',56],['Daniel',70],['Emma',59]],
     Pro:[['Marco',74],['Hannah',63],['Olivia',58],['James',77]]};
-  let ri=0;LV.forEach(l=>RN[l].forEach(([name,weightKg])=>add('riders',{id:'r'+(++ri),name,level:l,weightKg,contact:'',notes:''})));
+  let ri=0;LV.forEach(l=>{const ts=all('trainers').filter(t=>t.levels.includes(l)).sort(byName);RN[l].forEach(([name,weightKg],i)=>add('riders',{id:'r'+(++ri),name,level:l,weightKg,trainerId:ts[i%ts.length].id,contact:'',notes:''}))});
   [['h1','Biscuit','Pony','Welsh section B, dun',14,LV.slice(0,2),3,120,45],['h2','Pepper','Pony','Connemara, grey',9,LV.slice(0,3),3,120,55],['h3','Duke','Horse','Irish Draught, bay',11,LV.slice(1,4),4,180,95],['h4','Willow','Horse','Warmblood, chestnut',8,LV.slice(2),4,180,90],['h5','Major','Senior','Cob, piebald',23,LV.slice(0,2),2,60,90],['h6','Comet','Young','Thoroughbred, bay',4,LV.slice(3),2,60,80],['h7','Hazel','Horse','Quarter Horse, sorrel',12,LV.slice(0,3),4,180,100],['h8','Toffee','Senior','Shetland cross, palomino',21,['Beginner'],2,60,40],['h9','Rosie','Horse','Appaloosa, leopard spot',13,LV.slice(0,3),4,180,95],['h10','Bramble','Pony','New Forest, bay',12,LV.slice(0,2),3,120,50],['h11','Atlas','Horse','Hanoverian, dark bay',10,LV.slice(2),4,180,95],
    ['h12','Pip','Pony','Welsh section A, grey',11,LV.slice(0,2),3,120,40],['h13','Clover','Pony','Highland, dun',13,LV.slice(0,3),3,120,60],['h14','Nutmeg','Pony','Dartmoor, brown',15,['Beginner'],3,120,40],['h15','Maple','Horse','Cob, chestnut',12,LV.slice(0,3),4,180,105],['h16','Jasper','Horse','Irish Sport Horse, bay',9,LV.slice(1,4),4,180,95],['h17','Sable','Horse','Dutch Warmblood, black',10,LV.slice(2),4,180,90],['h18','Ranger','Horse','Clydesdale cross, bay roan',14,LV.slice(0,3),4,180,110],['h19','Indigo','Horse','Thoroughbred, dark bay',7,LV.slice(3),4,180,85],['h20','Fern','Horse','Haflinger, palomino',11,LV.slice(0,2),4,180,95]
   ].forEach(([id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg])=>add('horses',{id,name,type,breed,age,levels,maxLessons,maxMinutes,maxRiderKg,active:true,notes:''}));
@@ -533,6 +563,7 @@ function vAdmin(){
   const n=c=>S[c].size,up=all('lessons').filter(l=>l.date>=today()&&l.date<=addD(today(),13)).length,local=!window.claude;
   const card=(t,d,btn)=>`<div class="card"><h3>${t}</h3><p class="m" style="margin:0 0 6px">${d}</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto">${btn}</div></div>`;
   return `<div class="sec"><h2>Admin</h2><p class="note">${mode==='db'?'Data is shared with everyone who can open this portal, so these actions change it for everyone.':'Data is saved on this device only.'}</p><div class="kpis">${[['horses','horses'],['riders','riders'],['trainers','trainers'],['arenas','arenas'],['meds','medication records']].map(([c,l])=>`<div><b>${n(c)}</b><span>${l}</span></div>`).join('')}<div><b>${up}</b><span>lessons in the next two weeks</span></div></div></div>
+  <h2 style="margin-bottom:12px">View as</h2><div class="card" style="margin-bottom:28px"><p class="m" style="margin:0">See the portal the way a trainer does: their lessons stand out on the schedule, their riders come first when booking, and records they shouldn’t change (horses, arenas, other trainers’ lessons, medication records) open view-only. Admin sees and edits everything. This is a view switch for demos; real sign-ins and permissions come with the backend.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button data-act="as" data-id="" aria-pressed="${!st.as}">Admin</button>${all('trainers').sort(byName).map(t=>`<button data-act="as" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div></div>
   <h2 style="margin-bottom:12px">Schedule and sample data</h2><div class="cards">
   ${card('Regenerate the next two weeks','Replaces generated lessons from today on with a fresh two-week timetable, matched to your current horses and riders. Lessons you added yourself are kept.','<button class="pri" data-act="regen" data-confirm="Tap again to regenerate">Regenerate schedule</button>')}
   ${card('Reset to sample farm','Deletes everything and loads the sample farm: 4 arenas, 20 horses, 46 riders, 6 trainers, medication records and three weeks of lessons, busy almost every hour.','<button class="del" data-act="reset" data-confirm="Tap again to delete everything">Reset to sample farm</button>')}
