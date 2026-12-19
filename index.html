@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stable manager</title>
-<meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. An admin tab switches between admin and trainer views, regenerates two weeks of lessons, backs up and restores data. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
+<meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. An admin tab switches between admin and trainer views, regenerates two weeks of lessons, backs up and restores data. Trainers book a class in three taps on a phone or tablet. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -124,12 +124,30 @@ body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
 #who{margin:6px 0 0;color:#f6ede2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#who:empty{display:none}#who button{background:transparent;color:#fff;border-color:#fff8;min-height:36px;font-size:14px}
 body.trainer nav a[href="#admin"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
 .chip.other{opacity:.38}.chip.mine{box-shadow:0 0 0 3px var(--ink)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qs h3{font-size:17px;margin:0 0 8px}
+.qrow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.qrow>*{flex:none;scroll-snap-align:start}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.qwrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qc{min-height:52px;border-radius:12px;padding:4px 12px;line-height:1.2;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.qc small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.qc.sm{min-height:44px}
+.qc.r{flex-direction:row;gap:8px;border-radius:26px;text-align:left;padding:4px 14px 4px 12px}.qc.r i{width:12px;height:12px;border-radius:50%;flex:none}
+.qc.qa{max-width:260px;align-items:flex-start;text-align:left}
+.qc[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}.qc[aria-pressed=true] small{color:#e6d3bd}
+.qc:disabled{opacity:.38;cursor:not-allowed}
+.qh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:600px){.qh{grid-template-columns:minmax(0,1fr)}}
+#fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;min-height:56px;border-radius:28px;padding:0 22px;font-size:18px;box-shadow:0 6px 18px #0005;display:none}
+body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!important}
+@media(min-width:901px){#fab{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="band"><div class="wrap top"><div><h1>Stable manager</h1><p id="status"></p><p id="who"></p></div>
 <nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Stable manager from its web address in Safari instead.</p></div></div></main>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
+<button id="fab" class="pri" data-act="quick" aria-label="Book a class">+ Book</button>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" class="sm">Undo</button></div>
 <script>{
 const LV=['Beginner','Novice','Intermediate','Advanced','Pro'];
@@ -227,10 +245,10 @@ const loadCls=p=>p>1?'over':p>=.75?'near':'ok';
 const VIEWS=['schedule','horses','people','arenas','health','admin','display'];
 const lay=()=>st.layout||(innerWidth<700?'list':'board');
 function route(){
-  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&st.view==='admin')st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.classList.toggle('disp',st.view==='display');
+  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&st.view==='admin')st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+st.view));
   const T={
-    schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span>${me()?'<span class="seg"><button data-act="scope" data-v="mine">My lessons</button><button data-act="scope" data-v="all">Everyone</button></span>':''}<span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="lesson">New lesson</button>`,
+    schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span>${me()?'<span class="seg"><button data-act="scope" data-v="mine">My lessons</button><button data-act="scope" data-v="all">Everyone</button></span>':''}<span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="quick">Book a class</button>`,
     horses:`<input type="search" id="q" placeholder="Search horses" aria-label="Search horses"><select id="ftype" aria-label="Type"><option value="">All types</option>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select><span class="sp"></span><button class="pri" data-act="new" data-c="horses">Add horse</button>`,
     people:`<input type="search" id="q" placeholder="Search people" aria-label="Search people"><span class="sp"></span><button data-act="new" data-c="trainers">Add trainer</button><button class="pri" data-act="new" data-c="riders">Add rider</button>`,
     display:`<button data-act="fs">Full screen</button><button data-act="exit">Exit display</button>`,
@@ -278,7 +296,7 @@ function vSchedule(){
     return `<td class="slot" data-arena="${esc(a.id)}" data-h="${h}">${pk?`<div class="occ"><span>${pk}/${c} riders</span><div class="bar"><i class="${loadCls(pk/c)}" style="width:${Math.min(100,pk/c*100)}%"></i></div></div>`:''}${cont.map(l=>`<button class="cont" data-act="lesson" data-id="${esc(l.id)}">${esc(l.title||l.kind||'Lesson')} continues to ${endOf(l)}</button>`).join('')}${st0.map(chip).join('')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Tap an empty part of a slot to book it. Several trainers can share an arena at the same time, up to its rider limit. Colours show lesson level: ${LV.map((l,i)=>`<span class="tag" style="background:${LC[i]};color:#fff">${l}</span>`).join(' ')}</p>`:`<div class="empty"><p>Add an arena to start booking lessons.</p><button class="pri" data-act="new" data-c="arenas">Add arena</button></div>`;
   const shown=iss.filter(([l])=>!focus||isMine(l));
   const list=`<div class="ag">${shown.length?shown.map(([l,i])=>{const e=i.filter(x=>x[0]==='err').length,past=d===today()&&toMin(endOf(l))<=nowM;
-    return `<button class="ali${past?' past':''}" data-act="lesson" data-id="${esc(l.id)}"><div class="t">${l.start}<small>${esc(l.minutes)} min</small></div><div><b>${esc(l.title||l.kind||'Lesson')}</b> <span class="tag" style="background:${LC[Math.max(0,LV.indexOf(l.level))]};color:#fff">${esc(l.level)}</span>${e?` <span class="tag rest">${e} conflict${e>1?'s':''}</span>`:''}<br><span class="note">${esc(nm('arenas',l.arenaId))}${l.trainerId?' · '+esc(nm('trainers',l.trainerId)):''}</span><br>${(l.pairs||[]).map(p=>`${esc(nm('riders',p.riderId)||'Staff')} on ${esc(nm('horses',p.horseId)||'?')}`).join(', ')}</div></button>`}).join(''):'<p class="note">No lessons booked on this day.</p>'}<button class="pri" data-act="lesson">New lesson</button></div>`;
+    return `<button class="ali${past?' past':''}" data-act="lesson" data-id="${esc(l.id)}"><div class="t">${l.start}<small>${esc(l.minutes)} min</small></div><div><b>${esc(l.title||l.kind||'Lesson')}</b> <span class="tag" style="background:${LC[Math.max(0,LV.indexOf(l.level))]};color:#fff">${esc(l.level)}</span>${e?` <span class="tag rest">${e} conflict${e>1?'s':''}</span>`:''}<br><span class="note">${esc(nm('arenas',l.arenaId))}${l.trainerId?' · '+esc(nm('trainers',l.trainerId)):''}</span><br>${(l.pairs||[]).map(p=>`${esc(nm('riders',p.riderId)||'Staff')} on ${esc(nm('horses',p.horseId)||'?')}`).join(', ')}</div></button>`}).join(''):'<p class="note">No lessons booked on this day.</p>'}<button class="pri" data-act="quick">Book a class</button></div>`;
   return `<div class="sched"><section><h2>${T?esc(T.name)+'’s day · ':''}${esc(nice(d))}</h2><div class="kpis"><div><b>${ls.filter(isMine).length}</b><span>${T?'my lessons':'lessons'}</span></div><div><b>${riders.size}</b><span>${T?'my riders':'riders'}</span></div><div><b>${horses.size}</b><span>${T?'horses in my lessons':'horses working'}</span></div><div class="${conf?'bad':''}"><b>${conf}</b><span>${T?'my lessons with conflicts':'lessons with conflicts'}</span></div></div>${T&&focus?'<p class="note">Your lessons are in full colour; other trainers’ lessons are faded so you can still see how busy each arena is.</p>':''}${lay()==='list'?list:board}</section>${loadPanel(d)}</div>`;
 }
 function vDisplay(){
@@ -398,14 +416,117 @@ function openLesson(id,pre){
   dlg.showModal();
 }
 
+/* ---------- quick booking (touch-first) ---------- */
+let Q=null;
+function autoHorse(L,riderId,prefer){
+  const rest=L.pairs.filter(p=>p.riderId!==riderId);
+  const cands=all('horses').filter(h=>h.active!==false&&!rest.some(p=>p.horseId===h.id)).map(h=>({h,pf:h.id===prefer?0:1,p:horseDay(h.id,L.date,L.id).min/(h.maxMinutes||180)})).sort((a,b)=>a.pf-b.pf||a.p-b.p||byName(a.h,b.h));
+  for(const{h}of cands){if(!issues({...L,pairs:[...rest,{riderId,horseId:h.id}]}).some(([,m])=>m.includes(h.name)))return h.id}
+  return '';
+}
+const qLessons=()=>all('lessons').filter(l=>l.date===Q.date&&l.id!==Q.id);
+const qProbe=start=>({id:Q.id,date:Q.date,start,minutes:Q.minutes});
+function qSpots(a,start){return cap(a)-peakRiders(qLessons().filter(l=>l.arenaId===a.id),toMin(start),toMin(start)+Q.minutes)}
+function qBuild(){return{id:Q.id,date:Q.date,start:Q.start,minutes:Q.minutes,arenaId:Q.arenaId,trainerId:Q.trainerId,level:Q.level,kind:Q.riders.length===1?'Private':Q.riders.length===2?'Semi-private':'Group',title:'',notes:'',pairs:Q.riders.map(r=>({riderId:r,horseId:Q.horses[r]||''}))}}
+function qAuto(){
+  const n=Q.riders.length;
+  if(!Q.lenSet)Q.minutes=n===1?45:60;
+  if(!Q.levelSet){const c={};Q.riders.forEach(r=>{const l=S.riders.get(r)?.level;if(l)c[l]=(c[l]||0)+1});const best=Object.entries(c).sort((a,b)=>b[1]-a[1]||LV.indexOf(a[0])-LV.indexOf(b[0]))[0];Q.level=best?best[0]:(S.trainers.get(Q.trainerId)?.levels||['Beginner'])[0]}
+  if(!Q.arenaSet&&Q.start){const li=LV.indexOf(Q.level),pref=li>=3?['a2','a1','a4','a3']:n===1?['a3','a1','a4','a2']:['a1','a4','a2','a3'];
+    const ar=[...pref.map(id=>S.arenas.get(id)).filter(Boolean),...all('arenas').filter(a=>!pref.includes(a.id)).sort(byName)];
+    Q.arenaId=(ar.find(a=>qSpots(a,Q.start)>=Math.max(1,n))||ar[0]||{}).id||''}
+  if(Q.start){const L=qBuild();L.pairs=[];
+    for(const r of Q.riders){let h=Q.horses[r];const t={...L,pairs:[...L.pairs,{riderId:r,horseId:h}]};const hn=nm('horses',h);
+      if(!h||issues(t).some(([s,m])=>s==='err'&&m.includes(hn))){h=autoHorse(L,r,Q.prefer?.[r]);Q.horses[r]=h}
+      L.pairs.push({riderId:r,horseId:h})}}
+}
+function qDraw(){
+  qAuto();const T=S.trainers.get(Q.trainerId),now=new Date(),nowM=now.getHours()*60+now.getMinutes(),td=today();
+  // last week's classes on this weekday
+  const prev=T?all('lessons').filter(l=>l.trainerId===T.id&&l.date===addD(Q.date,-7)).sort((a,b)=>toMin(a.start)-toMin(b.start)):[];
+  const taken=new Set(qLessons().filter(l=>l.trainerId===Q.trainerId).map(l=>l.start));
+  const again=prev.filter(l=>!taken.has(l.start));
+  $('#qAgain').innerHTML=again.length?`<section class="qs"><h3>Repeat last ${esc(pd(Q.date).toLocaleDateString(undefined,{weekday:'long'}))}</h3><div class="qrow">${again.map(l=>`<button type="button" class="qc qa" data-q="again" data-v="${esc(l.id)}"><b>${l.start} ${esc(l.level)} ${esc((l.kind||'').toLowerCase())}</b><small>${esc((l.pairs||[]).map(p=>nm('riders',p.riderId)||'Staff').join(', '))}</small></button>`).join('')}</div></section>`:'';
+  // days
+  const days=Array.from({length:14},(_,i)=>addD(td,i));if(!days.includes(Q.date))days.unshift(Q.date);
+  $('#qDays').innerHTML=days.map(d=>`<button type="button" class="qc" data-q="day" data-v="${d}" aria-pressed="${d===Q.date}"><b>${d===td?'Today':d===addD(td,1)?'Tomorrow':esc(pd(d).toLocaleDateString(undefined,{weekday:'short'}))}</b><small>${esc(pd(d).toLocaleDateString(undefined,{day:'numeric',month:'short'}))}</small></button>`).join('');
+  const tr=$('#qTr');if(tr)tr.innerHTML=all('trainers').sort(byName).map(t=>`<button type="button" class="qc" data-q="tr" data-v="${esc(t.id)}" aria-pressed="${t.id===Q.trainerId}">${esc(t.name)}</button>`).join('');
+  // times
+  const hrs=[];for(let h=H0;h<H1;h+=60)if(Q.date!==td||h+60>nowM)hrs.push(hm(h));if(Q.start&&!hrs.includes(Q.start))hrs.push(Q.start),hrs.sort();
+  const need=Math.max(1,Q.riders.length);
+  $('#qTimes').innerHTML=hrs.length?hrs.map(t=>{const busy=Q.trainerId&&qLessons().some(l=>l.trainerId===Q.trainerId&&overlap(l,qProbe(t))),past=Q.date===td&&toMin(t)<nowM,sp=all('arenas').reduce((s,a)=>s+Math.max(0,qSpots(a,t)),0);
+    const why=past?'Past':busy?'You’re teaching':sp<need?'Arenas full':`${sp} places`;
+    return `<button type="button" class="qc" data-q="time" data-v="${t}" aria-pressed="${t===Q.start}"${(past||busy||sp<need)&&t!==Q.start?' disabled':''}><b>${t}</b><small>${why}</small></button>`}).join(''):'<p class="note">No times left today. Pick another day.</p>';
+  $('#qLen').innerHTML=[30,45,60,90].map(m=>`<button type="button" class="qc sm" data-q="len" data-v="${m}" aria-pressed="${m===Q.minutes}">${m} min</button>`).join('');
+  qRiders();qSum();qIss();
+}
+function qRiders(){
+  const my=Q.trainerId?myRiderIds(Q.trainerId):new Set(),q=($('#qSearch').value||'').toLowerCase(),showAll=Q.all||!Q.trainerId||q;
+  const busyAt={},rides={};qLessons().forEach(l=>(l.pairs||[]).forEach(p=>{if(!p.riderId)return;(rides[p.riderId]=rides[p.riderId]||[]).push(l.start);if(Q.start&&overlap(l,qProbe(Q.start)))busyAt[p.riderId]=l.start}));
+  const list=all('riders').filter(r=>(showAll||my.has(r.id)||Q.riders.includes(r.id))&&(!q||r.name.toLowerCase().includes(q))).sort((a,b)=>(Q.riders.includes(b.id)-Q.riders.includes(a.id))||(my.has(b.id)-my.has(a.id))||LV.indexOf(a.level)-LV.indexOf(b.level)||byName(a,b));
+  $('#qRiders').innerHTML=list.length?list.map(r=>{const sel=Q.riders.includes(r.id),b=busyAt[r.id];
+    return `<button type="button" class="qc r" data-q="rider" data-v="${esc(r.id)}" aria-pressed="${sel}"${b&&!sel?' disabled':''}><i style="background:${LC[Math.max(0,LV.indexOf(r.level))]}"></i><span>${esc(r.name)}<small>${b?'Booked '+esc(b):rides[r.id]?'Rides '+esc(rides[r.id].join(', ')):esc(r.level)}</small></span></button>`}).join(''):'<p class="note">No riders found.</p>';
+  $('#qCount').textContent=Q.riders.length?`${Q.riders.length} selected`:'';
+  const ab=$('#qAll');ab.style.display=Q.trainerId&&!q?'':'none';ab.textContent=Q.all?'Show my riders only':'Show all riders';
+}
+function qSum(){
+  const box=$('#qSum');
+  if(!Q.start||!Q.riders.length){box.innerHTML='<p class="note">Pick a time and riders. Level, length, arena and horses fill in automatically, and you can change them.</p>';return}
+  const n=Q.riders.length,horseOpts=(sel,date)=>`<option value="">Choose horse</option>`+all('horses').filter(h=>h.active!==false).sort(byName).map(h=>{const x=horseDay(h.id,date,Q.id),r=restrictionOf(h.id,date);return `<option value="${esc(h.id)}"${h.id===sel?' selected':''}>${esc(h.name)} · ${esc(h.type)} · ${x.min}/${esc(h.maxMinutes||'–')} min${r==='rest'?' · box rest':r==='light'?' · light work':''}</option>`}).join('');
+  box.innerHTML=`<div class="qwrap" style="margin-bottom:10px">${LV.map(l=>`<button type="button" class="qc sm" data-q="lvl" data-v="${l}" aria-pressed="${l===Q.level}">${l}</button>`).join('')}</div>
+  <div class="qwrap" style="margin-bottom:12px">${all('arenas').sort(byName).map(a=>{const sp=qSpots(a,Q.start);return `<button type="button" class="qc sm" data-q="arena" data-v="${esc(a.id)}" aria-pressed="${a.id===Q.arenaId}"${sp<n&&a.id!==Q.arenaId?' disabled':''}><b>${esc(a.name)}</b><small>${Math.max(0,sp)} of ${cap(a)} free</small></button>`}).join('')}</div>
+  ${Q.riders.map(r=>{const R=S.riders.get(r);return `<div class="qh"><span><b>${esc(R?.name||'')}</b> <span class="note">${esc(R?.level||'')}${R?.weightKg?' · '+esc(R.weightKg)+' kg':''}</span></span><select data-hr="${esc(r)}" aria-label="Horse for ${esc(R?.name||'rider')}">${horseOpts(Q.horses[r],Q.date)}</select></div>`}).join('')}`;
+}
+function qIss(){
+  const box=$('#iss'),b=$('#qBook');
+  if(!Q.start||!Q.riders.length){box.style.display='none';b.textContent=!Q.start?'Pick a time':'Pick riders';b.disabled=true;return}
+  box.style.display='';b.disabled=false;
+  const L=qBuild(),i=issues(L),e=i.filter(x=>x[0]==='err').length;
+  box.className='iss'+(i.length?'':' clear');
+  box.innerHTML=i.length?`<b>${e?e+' conflict'+(e>1?'s':''):'No conflicts'}${i.length-e?`, ${i.length-e} note${i.length-e>1?'s':''}`:''}</b><ul>${i.map(([s,m])=>`<li class="${s}">${esc(m)}</li>`).join('')}</ul>`:`All clear: ${esc(nm('arenas',L.arenaId))}, ${L.minutes} min, every horse within its limits.`;
+  b.textContent=e?'Book anyway':`Book ${Q.start} · ${Q.riders.length} rider${Q.riders.length>1?'s':''}`;
+}
+function openQuick(pre={}){
+  const T=me();
+  Q={id:uid(),date:pre.date||st.date,start:pre.start||'',minutes:60,lenSet:false,trainerId:T?T.id:'',riders:[],horses:{},prefer:{},level:'',levelSet:false,arenaId:pre.arenaId||'',arenaSet:!!pre.arenaId,all:false};
+  frm.innerHTML=`<div class="qhead"><h2 tabindex="-1" autofocus>Book a class${T?'':''}</h2><button type="button" class="sm" data-x="cancel" aria-label="Close">✕</button></div>
+  <div id="qAgain"></div>
+  <section class="qs"><h3>Day</h3><div id="qDays" class="qrow"></div></section>
+  ${T?'':'<section class="qs"><h3>Trainer</h3><div id="qTr" class="qwrap"></div></section>'}
+  <section class="qs"><h3>Time</h3><div id="qTimes" class="qgrid"></div><div class="qwrap" style="margin-top:10px"><span class="note">Length</span><span id="qLen" class="qwrap"></span></div></section>
+  <section class="qs"><h3>Riders <span id="qCount" class="note"></span></h3><input type="search" id="qSearch" placeholder="Find a rider" aria-label="Find a rider" style="margin-bottom:10px"><div id="qRiders" class="qwrap"></div><button type="button" class="sm" id="qAll" data-q="all" style="margin-top:10px"></button></section>
+  <section class="qs"><h3>Class</h3><div id="qSum"></div></section>
+  <div id="iss" class="iss"></div>
+  <div class="acts"><button type="button" data-q="full">More options</button><button class="pri" id="qBook">Book</button></div>`;
+  frm.onclick=e=>{const b=e.target.closest('[data-q],[data-x]');if(!b||b.disabled)return;
+    if(b.dataset.x==='cancel'){dlg.close();return}
+    const k=b.dataset.q,v=b.dataset.v;
+    if(k==='day'){Q.date=v;Q.horses={};if(!Q.arenaSet)Q.arenaId=''}
+    else if(k==='tr'){Q.trainerId=v;Q.all=false}
+    else if(k==='time'){Q.start=Q.start===v?'':v;if(!Q.arenaSet)Q.arenaId=''}
+    else if(k==='len'){Q.minutes=+v;Q.lenSet=true}
+    else if(k==='rider'){Q.riders=Q.riders.includes(v)?Q.riders.filter(x=>x!==v):[...Q.riders,v];if(!Q.riders.includes(v))delete Q.horses[v];if(!Q.arenaSet)Q.arenaId=''}
+    else if(k==='all'){Q.all=!Q.all}
+    else if(k==='lvl'){Q.level=v;Q.levelSet=true}
+    else if(k==='arena'){Q.arenaId=v;Q.arenaSet=true}
+    else if(k==='again'){const l=S.lessons.get(v);if(!l)return;Q.start=l.start;Q.minutes=+l.minutes;Q.lenSet=true;Q.level=l.level;Q.levelSet=true;Q.arenaId=l.arenaId;Q.arenaSet=true;Q.riders=(l.pairs||[]).map(p=>p.riderId).filter(r=>r&&S.riders.has(r));Q.prefer=Object.fromEntries((l.pairs||[]).map(p=>[p.riderId,p.horseId]));Q.horses={...Q.prefer}}
+    else if(k==='full'){qAuto();const L=qBuild();if(!L.pairs.length)L.pairs=[{riderId:'',horseId:''}];if(!L.start)L.start='09:00';dlg.close();openLesson(null,L);return}
+    qDraw()};
+  frm.oninput=e=>{if(e.target.id==='qSearch')qRiders()};
+  frm.onchange=e=>{const r=e.target.dataset.hr;if(r!=null){Q.horses[r]=e.target.value;qIss()}};
+  frm.onsubmit=e=>{e.preventDefault();if(!Q.start||!Q.riders.length)return;qAuto();const L=qBuild();dlg.close();st.date=L.date;save('lessons',L,`Booked ${L.start} ${L.level.toLowerCase()} ${L.kind.toLowerCase()} for ${L.pairs.length} rider${L.pairs.length>1?'s':''}`)};
+  qDraw();dlg.showModal();
+}
+
 /* ---------- actions ---------- */
 document.addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');
-  if(!a){const td=e.target.closest('td.slot');if(td)openLesson(null,{arenaId:td.dataset.arena,start:hm(+td.dataset.h)});return}
+  if(!a){const td=e.target.closest('td.slot');if(td)openQuick({date:st.date,arenaId:td.dataset.arena,start:hm(+td.dataset.h)});return}
   const{act,c,id}=a.dataset;
   if(a.dataset.confirm&&!a.dataset.armed){const t=a.textContent;a.dataset.armed='1';a.textContent=a.dataset.confirm;setTimeout(()=>{if(a.isConnected&&!a.disabled){delete a.dataset.armed;a.textContent=t}},4000);return}
   if(act==='day'){const n=+a.dataset.n;st.date=n?addD(st.date,n):today();render()}
   else if(act==='lesson')openLesson(id||null);
+  else if(act==='quick')openQuick({date:st.date});
   else if(act==='new')openForm(c);
   else if(act==='edit')openForm(c,id);
   else if(act==='give'){const m=S.meds.get(id);if(!m)return;const n={...m,log:[...(m.log||[]),{t:Date.now()}].slice(-300)};const prev=m;await put('meds',n);toast(`Dose recorded for ${nm('horses',m.horseId)}`,()=>put('meds',prev))}
