@@ -122,7 +122,7 @@ body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
 .dmuted{color:#bba895}
 @media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 #who{margin:6px 0 0;color:#f6ede2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#who:empty{display:none}#who button{background:transparent;color:#fff;border-color:#fff8;min-height:36px;font-size:14px}
-body.trainer nav a[href="#admin"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
+body.trainer nav a[href="#admin"],body.trainer nav a[href="#stalls"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
 .chip.other{opacity:.38}.chip.mine{box-shadow:0 0 0 3px var(--ink)}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .qs h3{font-size:17px;margin:0 0 8px}
@@ -141,10 +141,22 @@ body.trainer nav a[href="#admin"],body.trainer [data-act=new]:not([data-c=riders
 #fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;min-height:56px;border-radius:28px;padding:0 22px;font-size:18px;box-shadow:0 6px 18px #0005;display:none}
 body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!important}
 @media(min-width:901px){#fab{display:none!important}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px}.lg{display:inline-flex;align-items:center;gap:6px;font-size:14px}.lg::before{content:"";width:18px;height:14px;border-radius:4px;border:2px solid var(--line)}
+.lg.let::before{background:var(--band);border-color:var(--band)}.lg.free::before{border-color:var(--ok)}.lg.res::before{border:2px dashed var(--warn)}.lg.maint::before{background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px)}
+.bh{font-size:20px;margin:6px 0 10px}.bh small{font:400 14px Barlow,sans-serif;color:var(--mut);margin-left:6px}
+.barn{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-bottom:22px}
+.stall{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;min-height:96px;padding:8px 10px;border-radius:10px;font-weight:400;line-height:1.25;gap:2px}
+.stall>b{font:700 22px/1 "Barlow Semi Condensed",sans-serif}.stall small{font-size:12px;color:var(--mut)}.stall .who{margin-top:auto;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stall.let{background:var(--band);border-color:var(--band);color:#f6ede2}.stall.let small{color:#d9c6b0}
+.stall.free{border:2px solid var(--ok)}.stall.free .who{color:var(--ok)}
+.stall.res{border:2px dashed var(--warn)}.stall.res .who{color:var(--warn)}
+.stall.maint{background:repeating-linear-gradient(45deg,var(--sand) 0 8px,var(--card) 8px 16px);color:var(--mut)}
+.owe{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:9px;padding:1px 7px}
+@media(max-width:600px){.barn{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.stall{min-height:88px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="band"><div class="wrap top"><div><h1>Stable manager</h1><p id="status"></p><p id="who"></p></div>
-<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#admin">Admin</a></nav></div></header>
+<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Stable manager from its web address in Safari instead.</p></div></div></main>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
 <button id="fab" class="pri" data-act="quick" aria-label="Book a class">+ Book</button>
@@ -156,7 +168,7 @@ const TYPES=['Pony','Horse','Senior','Young'];
 const TDEF={Pony:{maxLessons:3,maxMinutes:120,maxRiderKg:55},Horse:{maxLessons:4,maxMinutes:180,maxRiderKg:100},Senior:{maxLessons:2,maxMinutes:60,maxRiderKg:85},Young:{maxLessons:2,maxMinutes:60,maxRiderKg:85}};
 const FREQ=['Once daily','Twice daily','Three times daily','Every other day','Weekly','Single dose','As needed'];
 const RESTR=[['none','Normal work'],['light','Light work only'],['rest','Box rest, no work']];
-const COLS=['horses','riders','trainers','arenas','lessons','meds'];
+const COLS=['horses','riders','trainers','arenas','lessons','meds','stalls','rentals'];
 const S={};COLS.forEach(c=>S[c]=new Map());
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,7 +186,7 @@ const short=s=>pd(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric'
 const byName=(a,b)=>String(a.name).localeCompare(String(b.name));
 const all=c=>[...S[c].values()];
 const nm=(c,id)=>S[c].get(id)?.name||'';
-const st={date:today(),view:'schedule',q:'',ftype:'',hfilter:'',layout:'',as:'',scope:'mine'};
+const st={date:today(),view:'schedule',q:'',ftype:'',hfilter:'',layout:'',as:'',scope:'mine',barn:'',sstat:''};
 try{st.as=localStorage.getItem('stable-as')||''}catch(e){}
 const me=()=>st.as?S.trainers.get(st.as)||null:null;
 const myRiderIds=tid=>{const d=today();return new Set([...all('riders').filter(r=>r.trainerId===tid).map(r=>r.id),...all('lessons').filter(l=>l.trainerId===tid&&l.date>=d).flatMap(l=>(l.pairs||[]).map(p=>p.riderId))].filter(Boolean))};
@@ -242,10 +254,10 @@ const errCount=l=>issues(l).filter(i=>i[0]==='err').length;
 const loadCls=p=>p>1?'over':p>=.75?'near':'ok';
 
 /* ---------- routing & tools ---------- */
-const VIEWS=['schedule','horses','people','arenas','health','admin','display'];
+const VIEWS=['schedule','horses','people','arenas','health','stalls','admin','display'];
 const lay=()=>st.layout||(innerWidth<700?'list':'board');
 function route(){
-  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&st.view==='admin')st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
+  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&(st.view==='admin'||st.view==='stalls'))st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+st.view));
   const T={
     schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span>${me()?'<span class="seg"><button data-act="scope" data-v="mine">My lessons</button><button data-act="scope" data-v="all">Everyone</button></span>':''}<span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="quick">Book a class</button>`,
@@ -253,6 +265,7 @@ function route(){
     people:`<input type="search" id="q" placeholder="Search people" aria-label="Search people"><span class="sp"></span><button data-act="new" data-c="trainers">Add trainer</button><button class="pri" data-act="new" data-c="riders">Add rider</button>`,
     display:`<button data-act="fs">Full screen</button><button data-act="exit">Exit display</button>`,
     admin:``,
+    stalls:`<input type="search" id="q" placeholder="Search stall, owner or horse" aria-label="Search stalls"><select id="sbarn" aria-label="Barn"></select><select id="sstat" aria-label="Status"><option value="">All stalls</option><option value="free">Available</option><option value="let">Let</option><option value="res">Reserved</option><option value="maint">Maintenance</option></select><span class="sp"></span><button data-act="rent">Rent a stall</button><button class="pri" data-act="new" data-c="stalls">Add stall</button>`,
     arenas:`<span class="sp"></span><button class="pri" data-act="new" data-c="arenas">Add arena</button>`,
     health:`<input type="date" id="dpick" aria-label="Date"><select id="hfilter" aria-label="Horse"></select><span class="sp"></span><button class="pri" data-act="new" data-c="meds">Add medication</button>`}[st.view];
   $('#tools').innerHTML=T;
@@ -260,6 +273,8 @@ function route(){
   const f=$('#ftype');if(f){f.value=st.ftype;f.onchange=()=>{st.ftype=f.value;render()}}
   const dp=$('#dpick');if(dp){dp.onchange=()=>{if(dp.value){st.date=dp.value;render()}}}
   const hf=$('#hfilter');if(hf)hf.onchange=()=>{st.hfilter=hf.value;render()};
+  const sb=$('#sbarn');if(sb)sb.onchange=()=>{st.barn=sb.value;render()};
+  const ss=$('#sstat');if(ss){ss.value=st.sstat;ss.onchange=()=>{st.sstat=ss.value;render()}}
   render();
 }
 addEventListener('hashchange',route);
@@ -269,13 +284,15 @@ function render(){
   $('#status').textContent=mode==='db'?'Shared: everyone who can open this page sees the same farm':mode==='local'?'Saved in this browser only':'Connecting to shared storage…';
   const dp=$('#dpick');if(dp&&document.activeElement!==dp)dp.value=st.date;
   const hf=$('#hfilter');if(hf&&document.activeElement!==hf){hf.innerHTML='<option value="">All horses</option>'+all('horses').sort(byName).map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');hf.value=st.hfilter}
+  const sb=$('#sbarn');if(sb&&document.activeElement!==sb){sb.innerHTML='<option value="">All barns</option>'+[...new Set(all('stalls').map(x=>x.barn).filter(Boolean))].sort().map(b=>`<option>${esc(b)}</option>`).join('');sb.value=st.barn}
   document.querySelectorAll('[data-act=lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lay()));
   document.querySelectorAll('[data-act=scope]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.scope));
+  document.body.classList.toggle('trainer',!!me());if(me()&&(st.view==='admin'||st.view==='stalls')){location.hash='schedule';return}
   const T=me();$('#who').innerHTML=T?`<span>Trainer view: <b>${esc(T.name)}</b></span><button data-act="as" data-id="">Switch to admin</button>`:'';
   const v=$('#view');
   if(st.view==='display'){v.innerHTML=vDisplay();return}
-  if(st.view!=='admin'&&mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
-  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,admin:vAdmin}[st.view]();
+  if(st.view!=='admin'&&st.view!=='stalls'&&mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
+  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,stalls:vStalls,admin:vAdmin}[st.view]();
 }
 function emptyFarm(){return `<div class="empty"><h2>Set up your farm</h2><p>Add your arenas, horses, riders and trainers, then book lessons on the day board. Or load a sample farm to try it out, and delete it later.</p><button class="pri" data-act="sample">Load sample farm</button> <button data-act="new" data-c="arenas">Add an arena</button> <button data-act="new" data-c="horses">Add a horse</button></div>`}
 
@@ -352,15 +369,146 @@ function vHealth(){
   <div class="sec"><h2>All records</h2>${ms.length?`<div class="scroll"><table class="stack"><thead><tr><th>Horse</th><th>Treatment</th><th>Schedule</th><th>Dates</th><th>Status</th><th>History</th></tr></thead><tbody>${ms.sort((a,b)=>String(b.start).localeCompare(String(a.start))).map(m=>`<tr><td><b>${esc(nm('horses',m.horseId))}</b></td><td>${esc(m.drug)}<br><span class="note">${esc([m.dose,m.route,m.vet&&'by '+m.vet].filter(Boolean).join(' · '))}</span></td><td>${esc(m.freq)}<br><span class="note">${esc(RESTR.find(r=>r[0]===m.restriction)?.[1]||'')}</span></td><td>${esc(m.start)} → ${esc(m.end||'ongoing')}</td><td>${status(m)}</td><td><details><summary>${(m.log||[]).length} dose${(m.log||[]).length===1?'':'s'} recorded</summary>${(m.log||[]).slice(-20).reverse().map(e=>`<div class="note">${esc(new Date(e.t).toLocaleString())}</div>`).join('')}</details><button class="sm" data-act="edit" data-c="meds" data-id="${esc(m.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No medication records yet.</p>'}</div>`;
 }
 
+
+/* ---------- stalls (livery) ---------- */
+const LIVERY={'Full livery':850,'Part livery':575,'DIY':350,'Retirement':650};
+const LIVN={'Full livery':'fed, mucked out, turned out and rugged daily','Part livery':'stall, feed and turnout; owner does the rest','DIY':'stall and grazing only; owner does all care','Retirement':'full care, field-kept, no work'};
+const SIZES=['Standard','Large','Pony','Foaling','Isolation'];
+const FEAT=['Window','Auto waterer','Rubber mats','Paddock access','Fan','Camera','Tack locker'];
+const PAYM=['Bank transfer','Card','Cash','Cheque'];
+const dmy=s=>pd(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const money=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(+n||0)).toLocaleString();
+const stallSort=(a,b)=>String(a.barn).localeCompare(String(b.barn))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true});
+const rateFor=(s,lv)=>(+s?.baseRate||450)+(LIVERY[lv]||LIVERY.DIY)-LIVERY.DIY;
+const curRental=sid=>{const d=today();return all('rentals').find(r=>r.stallId===sid&&r.start<=d&&(!r.end||r.end>d))};
+const nextRental=sid=>{const d=today();return all('rentals').filter(r=>r.stallId===sid&&r.start>d).sort((a,b)=>a.start.localeCompare(b.start))[0]};
+const stallStatus=s=>s.maint?'maint':curRental(s.id)?'let':nextRental(s.id)?'res':'free';
+const STN={let:'Let',free:'Available',res:'Reserved',maint:'Maintenance'};
+function billed(r){const d=today();if(!r.start||r.start>d)return 0;const e=r.end&&r.end<d?r.end:d,a=pd(r.start),b=pd(e);return (b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+1}
+const paid=r=>(r.payments||[]).reduce((s,p)=>s+(+p.amount||0),0);
+const owed=r=>billed(r)*(+r.rate||0)-paid(r);
+const monthsSince=d=>{const a=pd(d),b=pd(today());return Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth())};
+const stay=r=>{const m=monthsSince(r.start);return m<1?'this month':m<12?`${m} month${m>1?'s':''}`:`${Math.floor(m/12)} yr${m>=24?'s':''}${m%12?' '+m%12+' mo':''}`};
+function vStalls(){
+  const ss=all('stalls').sort(stallSort);
+  if(!ss.length)return `<div class="empty"><h2>Stalls for rent</h2><p>Set up the stalls you rent to horse owners: who is in each one, the livery they pay for, and who owes rent.</p><button class="pri" data-act="stallsample">Add 50 sample stalls</button> <button data-act="new" data-c="stalls">Add a stall</button></div>`;
+  const q=st.q.toLowerCase(),rs=all('rentals');
+  const info=ss.map(s=>{const r=curRental(s.id),nx=nextRental(s.id);return{s,r,nx,k:s.maint?'maint':r?'let':nx?'res':'free'}});
+  const cnt=k=>info.filter(x=>x.k===k).length,roll=info.reduce((t,x)=>t+(x.r?+x.r.rate||0:0),0);
+  const debts=rs.map(r=>({r,o:owed(r)})).filter(x=>x.o>0).sort((a,b)=>b.o-a.o),tot=debts.reduce((t,x)=>t+x.o,0);
+  const shown=info.filter(x=>(!st.barn||x.s.barn===st.barn)&&(!st.sstat||x.k===st.sstat)&&(!q||[x.s.name,x.s.barn,x.s.size,x.r?.owner,x.r?.horse,x.nx?.owner,x.nx?.horse].join(' ').toLowerCase().includes(q)));
+  const barns=[...new Set(shown.map(x=>x.s.barn||'Other'))];
+  const tile=({s,r,nx,k})=>{const o=r?owed(r):0;return `<button class="stall ${k}" data-act="stall" data-id="${esc(s.id)}"${o>0?` aria-label="Stall ${esc(s.name)}, ${money(o)} owed"`:''}><b>${esc(s.name)}</b><small>${esc(s.size||'')}</small>${o>0?`<span class="owe">${money(o)}</span>`:''}<span class="who">${k==='let'?`${esc(r.horse)}<br><small>${esc(r.owner)}</small>`:k==='res'?`Reserved<br><small>from ${esc(dmy(nx.start))}</small>`:k==='maint'?`Maintenance${s.notes?`<br><small>${esc(s.notes)}</small>`:''}`:`Available<br><small>from ${money(s.baseRate)}/mo</small>`}</span></button>`};
+  const d=today(),soon=addD(d,30);
+  const moves=[...rs.filter(r=>r.start>d&&r.start<=soon).map(r=>[r.start,'Moving in',r]),...rs.filter(r=>r.end&&r.end>d&&r.end<=soon).map(r=>[r.end,'Moving out',r])].sort((a,b)=>a[0].localeCompare(b[0]));
+  return `<div class="sec"><h2>Stalls for rent</h2><div class="kpis"><div><b>${cnt('let')}/${ss.length}</b><span>stalls let</span></div><div><b>${cnt('free')}</b><span>available now</span></div><div><b>${cnt('res')}</b><span>reserved</span></div><div><b>${money(roll)}</b><span>rent each month</span></div><div class="${tot?'bad':''}"><b>${money(tot)}</b><span>owed by ${debts.length} owner${debts.length===1?'':'s'}</span></div></div>
+  <p class="legend"><span class="lg let">Let</span><span class="lg free">Available</span><span class="lg res">Reserved</span><span class="lg maint">Maintenance</span><span class="note">Tap a stall to rent it, record rent or end a rental.</span></p>
+  ${barns.length?barns.map(b=>{const xs=shown.filter(x=>(x.s.barn||'Other')===b);return `<h3 class="bh">${esc(b)} <small>${xs.filter(x=>x.k==='let').length} of ${xs.length} let</small></h3><div class="barn">${xs.map(tile).join('')}</div>`}).join(''):'<p class="note">No stalls match.</p>'}</div>
+  <div class="sec"><h2>Rent owed</h2>${debts.length?`<table class="stack"><thead><tr><th>Stall</th><th>Owner and horse</th><th>Livery</th><th>Monthly</th><th>Owed</th><th>Last payment</th><th></th></tr></thead><tbody>${debts.map(({r,o})=>{const lp=(r.payments||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0],gone=r.end&&r.end<=d;
+    return `<tr><td><b>${esc(nm('stalls',r.stallId)||'–')}</b></td><td>${esc(r.owner)}<br><span class="note">${esc(r.horse)}${gone?' · moved out '+esc(dmy(r.end)):''}</span></td><td>${esc(r.livery)}</td><td>${money(r.rate)}</td><td><b style="color:var(--acc)">${money(o)}</b><br><span class="note">about ${Math.max(1,Math.round(o/(+r.rate||1)))} month${Math.round(o/(+r.rate||1))>1?'s':''}</span></td><td>${lp?esc(dmy(lp.date))+' · '+money(lp.amount):'None yet'}</td><td><button class="sm" data-act="pay" data-id="${esc(r.id)}">Record payment</button></td></tr>`}).join('')}</tbody></table>`:'<p class="note">Everyone is paid up.</p>'}</div>
+  ${moves.length?`<div class="sec"><h2>Next 30 days</h2><table class="stack"><thead><tr><th>Date</th><th>Change</th><th>Stall</th><th>Owner and horse</th></tr></thead><tbody>${moves.map(([dt,w,r])=>`<tr class="click" data-act="stall" data-id="${esc(r.stallId)}"><td>${esc(dmy(dt))}</td><td>${w}</td><td><b>${esc(nm('stalls',r.stallId))}</b></td><td>${esc(r.owner)} · ${esc(r.horse)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+function openStall(id){
+  const s=S.stalls.get(id);if(!s)return;
+  const d=today(),r=curRental(id),nx=nextRental(id),hist=all('rentals').filter(x=>x.stallId===id&&x.end&&x.end<=d).sort((a,b)=>b.end.localeCompare(a.end));
+  const pays=r?(r.payments||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
+  const o=r?owed(r):0;
+  const rentCard=(x,title)=>`<div class="card"><h3>${title}</h3><div><b>${esc(x.horse)}</b> · owner ${esc(x.owner)}${x.contact?' · '+esc(x.contact):''}</div><div class="m">${esc(x.livery)}: ${esc(LIVN[x.livery]||'')}</div><div class="m">${x.start>d?'Starts '+esc(nice(x.start)):'Since '+esc(dmy(x.start))+' ('+stay(x)+')'}${x.end?' · until '+esc(dmy(x.end)):''} · ${money(x.rate)} a month${x.deposit?' · deposit '+money(x.deposit):''}</div>${x.notes?`<div class="m">${esc(x.notes)}</div>`:''}</div>`;
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>Stall ${esc(s.name)} <span class="tag">${STN[stallStatus(s)]}</span></h2><p class="note" style="margin:-8px 0 0">${esc([s.barn,s.size,...(s.features||[])].filter(Boolean).join(' · '))} · base rate ${money(s.baseRate)} a month${s.maint&&s.notes?'<br>Maintenance: '+esc(s.notes):''}</p>
+  ${r?rentCard(r,'Current rental')+`<div class="iss${o>0?'':' clear'}">${o>0?`<b style="color:var(--acc)">${money(o)} owed</b> · billed ${billed(r)} month${billed(r)>1?'s':''} (${money(billed(r)*r.rate)}), paid ${money(paid(r))}`:`Paid up${o<0?`: ${money(-o)} in credit`:''}`}</div>
+  <div class="acts" style="justify-content:flex-start"><button type="button" class="pri" data-x="pay">Record payment</button><button type="button" data-x="editr">Edit rental</button><button type="button" class="del" data-x="end">End rental today</button></div>
+  ${pays.length?`<details><summary>Payments (${pays.length})</summary><table><tbody>${pays.slice(0,24).map(p=>`<tr><td>${esc(dmy(p.date))}</td><td>${money(p.amount)}</td><td class="note">${esc(p.method||'')}</td></tr>`).join('')}</tbody></table></details>`:''}`:''}
+  ${nx?rentCard(nx,'Reserved')+`<div class="acts" style="justify-content:flex-start"><button type="button" data-x="editn">Edit reservation</button><button type="button" class="del" data-x="canceln">Cancel reservation</button></div>`:''}
+  ${!r&&!s.maint?`<button type="button" class="pri" data-x="rent" style="justify-self:start">${nx?'Rent until the reservation':'Rent this stall'}</button>`:''}
+  ${hist.length?`<details><summary>Previous rentals (${hist.length})</summary><ul class="note">${hist.slice(0,10).map(x=>{const ow=owed(x);return `<li>${esc(x.owner)} · ${esc(x.horse)}, ${esc(dmy(x.start))} to ${esc(dmy(x.end))}${ow>0?` · <b style="color:var(--acc)">${money(ow)} owed</b> <button type="button" class="sm" data-x="payold" data-id="${esc(x.id)}">Record payment</button>`:''}</li>`}).join('')}</ul></details>`:''}
+  <div class="acts"><button type="button" data-x="edits">Edit stall</button><button type="button" data-x="cancel">Close</button></div>`;
+  frm.oninput=null;frm.onchange=null;frm.onsubmit=e=>e.preventDefault();
+  frm.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+    if(x==='cancel')dlg.close();
+    else if(x==='pay')openPay(r.id);
+    else if(x==='payold')openPay(b.dataset.id);
+    else if(x==='editr')openRental(r.id);
+    else if(x==='editn')openRental(nx.id);
+    else if(x==='rent')openRental(null,{stallId:id,...(nx?{end:nx.start}:{})});
+    else if(x==='edits'){dlg.close();openForm('stalls',id)}
+    else if(x==='end'||x==='canceln'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent=x==='end'?'Tap again to end the rental':'Tap again to cancel it';return}
+      dlg.close();if(x==='end'){const n={...r,end:d};await save('rentals',n,`Rental ended: ${r.horse} leaves stall ${s.name}${owed(n)>0?', '+money(owed(n))+' still owed':''}`)}else remove('rentals',nx.id,`Reservation for ${nx.owner} cancelled`)}};
+  if(!dlg.open)dlg.showModal();
+}
+function openRental(rid,pre){
+  const d=today(),o=rid?S.rentals.get(rid):{id:uid(),stallId:'',owner:'',contact:'',horse:'',livery:'Full livery',start:d,end:'',deposit:'',notes:'',payments:[],...pre};if(!o)return;
+  if(!rid)o.rate=rateFor(S.stalls.get(o.stallId),o.livery);
+  const ss=all('stalls').sort(stallSort);
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>${rid?'Edit rental':'Rent a stall'}</h2><div class="g2">
+  <label>Stall<select name="stallId" required><option value="">Choose a stall</option>${ss.map(s=>{const k=stallStatus(s);return `<option value="${esc(s.id)}"${s.id===o.stallId?' selected':''}>${esc(s.name)} · ${esc(s.size)} · ${STN[k]}</option>`}).join('')}</select></label>
+  <label>Livery<select name="livery">${Object.keys(LIVERY).map(l=>`<option${l===o.livery?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Owner<input name="owner" required value="${esc(o.owner)}" autocomplete="off"></label><label>Owner phone or email<input name="contact" value="${esc(o.contact)}"></label>
+  <label>Horse<input name="horse" required value="${esc(o.horse)}" autocomplete="off"></label><label>Monthly rent ($)<input name="rate" type="number" min="0" inputmode="decimal" value="${esc(o.rate)}"></label>
+  <label>Start date<input name="start" type="date" value="${esc(o.start)}"></label><label>Move-out date (blank if ongoing)<input name="end" type="date" value="${esc(o.end)}"></label>
+  <label>Deposit ($)<input name="deposit" type="number" min="0" inputmode="decimal" value="${esc(o.deposit)}"></label></div>
+  <p class="note" id="lvn"></p><label>Notes: feed, vet, farrier, turnout<textarea name="notes">${esc(o.notes)}</textarea></label><p id="ferr" class="note" style="color:var(--acc)"></p>
+  <div class="acts">${rid?'<button type="button" class="del" data-x="del">Delete rental</button>':''}<button type="button" data-x="cancel">Cancel</button><button class="pri">${rid?'Save':'Rent stall'}</button></div>`;
+  const f=frm.elements;let manual=!!rid;
+  const hint=()=>{const s=S.stalls.get(f.stallId.value);$('#lvn').textContent=`${f.livery.value}: ${LIVN[f.livery.value]}.`+(s?` Suggested rent for ${s.name}: ${money(rateFor(s,f.livery.value))} a month (stall ${money(s.baseRate)} plus livery).`:'')};
+  frm.oninput=e=>{if(e.target.name==='rate')manual=true;if(['stallId','livery'].includes(e.target.name)&&!manual)f.rate.value=rateFor(S.stalls.get(f.stallId.value),f.livery.value);hint()};frm.onchange=null;
+  frm.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')dlg.close();if(x==='del'){dlg.close();remove('rentals',rid,`Deleted rental for ${o.owner}`)}};
+  frm.onsubmit=e=>{e.preventDefault();const n={...o,stallId:f.stallId.value,livery:f.livery.value,owner:f.owner.value.trim(),contact:f.contact.value.trim(),horse:f.horse.value.trim(),rate:f.rate.value===''?rateFor(S.stalls.get(f.stallId.value),f.livery.value):+f.rate.value,start:f.start.value||d,end:f.end.value,deposit:f.deposit.value===''?'':+f.deposit.value,notes:f.notes.value.trim()};
+    const err=m=>{$('#ferr').textContent=m};
+    if(!n.stallId)return err('Choose a stall.');if(!n.owner)return err("Enter the owner's name.");if(!n.horse)return err("Enter the horse's name.");
+    if(n.end&&n.end<n.start)return err('End date is before the start date.');
+    const s=S.stalls.get(n.stallId);if(s.maint&&!rid)return err(`Stall ${s.name} is marked for maintenance. Choose another stall or clear maintenance first.`);
+    const clash=all('rentals').find(x=>x.id!==n.id&&x.stallId===n.stallId&&x.start<(n.end||'9999')&&n.start<(x.end||'9999'));
+    if(clash)return err(`Stall ${s.name} is taken by ${clash.horse} (${clash.owner}) from ${dmy(clash.start)}${clash.end?' to '+dmy(clash.end):''}. Pick other dates or another stall.`);
+    dlg.close();save('rentals',n,rid?`Rental saved`:`${n.horse} ${n.start>d?'booked into':'moved into'} stall ${s.name}`)};
+  hint();if(!dlg.open)dlg.showModal();
+}
+function openPay(rid){
+  const r=S.rentals.get(rid);if(!r)return;const o=owed(r);
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>Record payment</h2><p class="note" style="margin:-8px 0 0">${esc(r.owner)} · ${esc(r.horse)} · stall ${esc(nm('stalls',r.stallId))} · ${money(r.rate)} a month<br>${o>0?`<b style="color:var(--acc)">${money(o)} owed</b>`:'Paid up'}</p>
+  <div class="g2"><label>Amount ($)<input name="amount" type="number" min="1" inputmode="decimal" required value="${o>0?o:+r.rate||''}"></label><label>Date<input name="date" type="date" value="${today()}"></label><label>Method<select name="method">${PAYM.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
+  <p id="ferr" class="note" style="color:var(--acc)"></p><div class="acts"><button type="button" data-x="cancel">Cancel</button><button class="pri">Record payment</button></div>`;
+  frm.oninput=null;frm.onchange=null;frm.onclick=e=>{if(e.target.dataset.x==='cancel')dlg.close()};
+  frm.onsubmit=e=>{e.preventDefault();const f=frm.elements,a=+f.amount.value;if(!(a>0)){$('#ferr').textContent='Enter an amount.';return}
+    const n={...r,payments:[...(r.payments||[]),{id:uid(),date:f.date.value||today(),amount:a,method:f.method.value}]};const left=owed(n);
+    dlg.close();save('rentals',n,`${money(a)} from ${r.owner} recorded${left>0?`, ${money(left)} still owed`:', paid up'}`)};
+  if(!dlg.open)dlg.showModal();
+}
+function sampleStalls(){
+  const rnd=seeded('stalls'),pick=a=>a[Math.floor(rnd()*a.length)],T=today(),out=[];
+  const st_=[],rn=[];
+  const mk=(barn,pre,n,size,baseRate,from=1)=>{for(let i=from;i<from+n;i++){const f=FEAT.filter(()=>rnd()<.35);if(size==='Foaling')f.push('Camera');st_.push({id:'st'+pre+i,name:pre+i,barn,size,features:[...new Set(f)],baseRate,maint:'',notes:'',sample:true})}};
+  mk('Barn A','A',20,'Standard',450);mk('Barn B','B',14,'Large',525);mk('Barn C','C',10,'Pony',400);mk('Barn D','D',4,'Foaling',600);mk('Barn D','D',2,'Isolation',450,5);
+  const fix=(n,o)=>Object.assign(st_.find(s=>s.name===n),o);
+  fix('A13',{maint:'maint',notes:'Replacing kickboards'});fix('D6',{maint:'maint',notes:'Deep clean after strangles case'});
+  const FN=['Hannah','David','Sarah','Michael','Emily','Robert','Laura','James','Claire','Mark','Fiona','Paul','Kate','Andrew','Lucy','Steven','Joanna','Neil','Rebecca','Gareth','Helen','Ian','Alison','Martin','Vicky','Simon','Gemma','Tony','Rachel','Colin','Natasha','Dean','Abby','Graham','Sophie','Keith','Bethany','Russell','Jade','Owen','Carol','Dylan','Megan','Nick','Tanya'];
+  const LN=['Price','Morgan','Hughes','Bennett','Collins','Foster','Gray','Hayes','Jenkins','Kelly','Lloyd','Marsh','Norris','Owens','Palmer','Quinn','Reed','Shaw','Turner','Vaughan','Wade','Young','Ashby','Barton','Cole','Doyle','Ellis','Fowler','Grant','Holt','Irwin','Knight','Lowe','Mills','Nash','Pearce','Rowe','Stone','Tate','Webb','Yates','Burke','Carey','Dunn','Frost'];
+  const HN=['Bramble','Storm','Rocco','Tilly','Fudge','Kestrel','Merlin','Lottie','Banjo','Hector','Saffron','Blaze','Odin','Poppet','Rumble','Twiggy','Bertie','Juniper','Mojo','Skye','Toffee','Ranger','Ginger','Apollo','Dolly','Fern','Gus','Indigo','Kenzo','Lexi','Monty','Nell','Paddy','Quincy','Rosie','Shadow','Tango','Valentino','Wilbur','Xena','Yogi','Zorro','Barley','Cinder','Dusty','Frankie','Hamish','Ivo','Jet','Kip'];
+  let ni=0;const person=()=>{const k=ni++;return[`${FN[k%FN.length]} ${LN[(k*7)%LN.length]}`,HN[k%HN.length]]};
+  const free=st_.filter(s=>!s.maint&&s.size!=='Isolation').sort(()=>rnd()-.5);
+  const letS=free.slice(0,38),resS=free.slice(38,41),late=new Set(letS.filter(()=>rnd()<.17).map(s=>s.id));
+  const lv=s=>s.size==='Pony'?pick(['Full livery','Part livery','DIY','Full livery']):s.size==='Foaling'?'Full livery':pick(['Full livery','Full livery','Part livery','Part livery','DIY','Retirement']);
+  const pays=(r,skip)=>{const n=billed(r),a=pd(r.start);r.payments=[];for(let i=0;i<n-skip;i++){const dt=new Date(a.getFullYear(),a.getMonth()+i,i?1+Math.floor(rnd()*5):a.getDate());const ds=ymd(dt)>T?T:ymd(dt);r.payments.push({id:'p'+r.id+'-'+i,date:ds,amount:r.rate,method:pick(PAYM.slice(0,3))})}};
+  let k=0;
+  letS.forEach((s,i)=>{const[owner,horse]=person(),livery=lv(s),m=1+Math.floor(rnd()*30),sd=pd(T);sd.setMonth(sd.getMonth()-m);sd.setDate(1+Math.floor(rnd()*27));
+    const r={id:'rn'+(++k),stallId:s.id,owner,contact:'',horse,livery,start:ymd(sd)>T?T:ymd(sd),end:'',rate:rateFor(s,livery),deposit:rateFor(s,livery),notes:livery==='Retirement'?'Field-kept, check daily':'',sample:true};
+    if(i%9===4)r.end=addD(T,7+Math.floor(rnd()*20));
+    pays(r,late.has(s.id)?1+Math.floor(rnd()*2):0);rn.push(r);
+    if(i%6===1){const[o2,h2]=person(),e=addD(r.start,-1),s2=pd(e);s2.setMonth(s2.getMonth()-6-Math.floor(rnd()*10));const lv2=lv(s);const p={id:'rn'+(++k),stallId:s.id,owner:o2,contact:'',horse:h2,livery:lv2,start:ymd(s2),end:e,rate:rateFor(s,lv2),deposit:'',notes:'',sample:true};pays(p,i===7?1:0);rn.push(p)}});
+  resS.forEach((s,i)=>{const[owner,horse]=person(),livery=lv(s);rn.push({id:'rn'+(++k),stallId:s.id,owner,contact:'',horse,livery,start:addD(T,5+i*6),end:'',rate:rateFor(s,livery),deposit:rateFor(s,livery),notes:'Deposit paid',payments:[],sample:true})});
+  return[...st_.map(o=>['stalls',o]),...rn.map(o=>['rentals',o])];
+}
+async function loadStallSample(){const recs=sampleStalls();recs.forEach(([c,o])=>S[c].set(o.id,o));render();const f=await writeAll(recs);toast(f?`Stalls added, but ${f} records didn't save. Try again.`:`Added ${S.stalls.size} stalls and ${S.rentals.size} rentals.`)}
+
 /* ---------- forms ---------- */
 const SCH={
  horses:{one:'horse',f:[['name','Name','text',1],['type','Type','select',TYPES],['breed','Breed and colour','text'],['age','Age (years)','number'],['levels','Suitable for','checks',LV],['maxLessons','Max sessions a day','number'],['maxMinutes','Max ridden minutes a day','number'],['maxRiderKg','Rider weight limit (kg)','number'],['active','In work','bool'],['notes','Notes: tack, quirks, feeding','area']]},
  riders:{one:'rider',f:[['name','Name','text',1],['level','Level','select',LV],['trainerId','Regular trainer','trainer'],['weightKg','Weight (kg), for horse limits','number'],['contact','Phone or email','text'],['notes','Notes','area']]},
  trainers:{one:'trainer',f:[['name','Name','text',1],['levels','Teaches','checks',LV],['contact','Phone or email','text'],['notes','Notes','area']]},
  arenas:{one:'arena',f:[['name','Name','text',1],['kind','Type','select',['Indoor','Outdoor','Jumping ring','Dressage arena','Round pen','Trail']],['capacity','Max riders at once (default 5)','number'],['notes','Notes: surface, lights','area']]},
+ stalls:{one:'stall',f:[['name','Stall name or number','text',1],['barn','Barn','text'],['size','Size','select',SIZES],['baseRate','Base rent a month ($), before livery','number'],['maint','Condition','select',[['','Ready to let'],['maint','Under maintenance']]],['features','Features','checks',FEAT],['notes','Notes','area']]},
  meds:{one:'medication',f:[['horseId','Horse','horse'],['drug','Medication or treatment','text',1],['dose','Dose','text'],['route','Route','select',['Oral','Injection','Topical','Eye or ear','Poultice or dressing','Other']],['freq','Frequency','select',FREQ],['start','Start date','date'],['end','End date (blank if ongoing)','date'],['restriction','Work restriction','select',RESTR],['vet','Prescribed by','text'],['notes','Notes','area']]}
 };
-const DEF={horses:()=>({type:'Horse',levels:LV.slice(0,3),active:true,...TDEF.Horse}),riders:()=>({level:'Beginner',trainerId:st.as||''}),trainers:()=>({levels:LV.slice()}),arenas:()=>({kind:'Indoor',capacity:5}),meds:()=>({freq:'Once daily',route:'Oral',start:st.date,restriction:'none',horseId:st.hfilter||''})};
+const DEF={stalls:()=>({barn:all('stalls').map(x=>x.barn).filter(Boolean).sort().pop()||'Barn A',size:'Standard',features:[],baseRate:450,maint:''}),horses:()=>({type:'Horse',levels:LV.slice(0,3),active:true,...TDEF.Horse}),riders:()=>({level:'Beginner',trainerId:st.as||''}),trainers:()=>({levels:LV.slice()}),arenas:()=>({kind:'Indoor',capacity:5}),meds:()=>({freq:'Once daily',route:'Oral',start:st.date,restriction:'none',horseId:st.hfilter||''})};
 function field([k,l,t,o],v){
   if(t==='select')return `<label>${l}<select name="${k}">${o.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}"${val===v?' selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
   if(t==='horse')return `<label>${l}<select name="${k}" required><option value="">Choose a horse</option>${all('horses').sort(byName).map(h=>`<option value="${esc(h.id)}"${h.id===v?' selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`;
@@ -527,6 +675,10 @@ document.addEventListener('click',async e=>{
   if(act==='day'){const n=+a.dataset.n;st.date=n?addD(st.date,n):today();render()}
   else if(act==='lesson')openLesson(id||null);
   else if(act==='quick')openQuick({date:st.date});
+  else if(act==='stall')openStall(id);
+  else if(act==='pay')openPay(id);
+  else if(act==='rent')openRental(null,{});
+  else if(act==='stallsample'){a.disabled=true;await loadStallSample()}
   else if(act==='new')openForm(c);
   else if(act==='edit')openForm(c,id);
   else if(act==='give'){const m=S.meds.get(id);if(!m)return;const n={...m,log:[...(m.log||[]),{t:Date.now()}].slice(-300)};const prev=m;await put('meds',n);toast(`Dose recorded for ${nm('horses',m.horseId)}`,()=>put('meds',prev))}
@@ -640,6 +792,7 @@ function buildSample(){
    {id:'m5',horseId:'h3',drug:'Joint supplement',dose:'1 scoop',route:'Oral',freq:'Once daily',start:D(-30),end:'',restriction:'none',vet:'',notes:'Evening feed',log:[]},
    {id:'m6',horseId:'h2',drug:'Antibiotic eye ointment',dose:'1 cm strip',route:'Eye or ear',freq:'Twice daily',start:D(2),end:D(8),restriction:'none',vet:'Dr. Hale',notes:'Left eye',log:[]},
    {id:'m7',horseId:'h16',drug:'Wormer (ivermectin)',dose:'1 syringe',route:'Oral',freq:'Single dose',start:D(3),end:D(3),restriction:'none',vet:'',notes:'Spring worming round',log:[]}].forEach(m=>add('meds',m));
+  sampleStalls().forEach(([c,o])=>S[c].set(o.id,o));
   genLessons(-6,13,false);
   // Two deliberate conflicts today, to show the checks working
   const demo=(start,arenaId,trainerId,level,kind,riderId,horseId,title)=>({id:uid(),date:T,start,minutes:45,arenaId,trainerId,level,kind,title,notes:'Deliberate conflict for the demo',pairs:[{riderId,horseId}],sample:true});
@@ -692,15 +845,15 @@ function openRestore(){
 function vAdmin(){
   const n=c=>S[c].size,up=all('lessons').filter(l=>l.date>=today()&&l.date<=addD(today(),13)).length,local=!window.claude;
   const card=(t,d,btn)=>`<div class="card"><h3>${t}</h3><p class="m" style="margin:0 0 6px">${d}</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto">${btn}</div></div>`;
-  return `<div class="sec"><h2>Admin</h2><p class="note">${mode==='db'?'Data is shared with everyone who can open this portal, so these actions change it for everyone.':'Data is saved on this device only.'}</p><div class="kpis">${[['horses','horses'],['riders','riders'],['trainers','trainers'],['arenas','arenas'],['meds','medication records']].map(([c,l])=>`<div><b>${n(c)}</b><span>${l}</span></div>`).join('')}<div><b>${up}</b><span>lessons in the next two weeks</span></div></div></div>
+  return `<div class="sec"><h2>Admin</h2><p class="note">${mode==='db'?'Data is shared with everyone who can open this portal, so these actions change it for everyone.':'Data is saved on this device only.'}</p><div class="kpis">${[['horses','horses'],['riders','riders'],['trainers','trainers'],['arenas','arenas'],['meds','medication records'],['stalls','stalls'],['rentals','stall rentals']].map(([c,l])=>`<div><b>${n(c)}</b><span>${l}</span></div>`).join('')}<div><b>${up}</b><span>lessons in the next two weeks</span></div></div></div>
   <h2 style="margin-bottom:12px">View as</h2><div class="card" style="margin-bottom:28px"><p class="m" style="margin:0">See the portal the way a trainer does: their lessons stand out on the schedule, their riders come first when booking, and records they shouldn’t change (horses, arenas, other trainers’ lessons, medication records) open view-only. Admin sees and edits everything. This is a view switch for demos; real sign-ins and permissions come with the backend.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button data-act="as" data-id="" aria-pressed="${!st.as}">Admin</button>${all('trainers').sort(byName).map(t=>`<button data-act="as" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div></div>
   <h2 style="margin-bottom:12px">Schedule and sample data</h2><div class="cards">
   ${card('Regenerate the next two weeks','Replaces generated lessons from today on with a fresh two-week timetable, matched to your current horses and riders. Lessons you added yourself are kept.','<button class="pri" data-act="regen" data-confirm="Tap again to regenerate">Regenerate schedule</button>')}
-  ${card('Reset to sample farm','Deletes everything and loads the sample farm: 4 arenas, 40 horses, 96 riders, 8 trainers, medication records and three weeks of lessons, busy every hour.','<button class="del" data-act="reset" data-confirm="Tap again to delete everything">Reset to sample farm</button>')}
+  ${card('Reset to sample farm','Deletes everything and loads the sample farm: 4 arenas, 40 horses, 96 riders, 8 trainers, medication records, three weeks of lessons busy every hour, and 50 rental stalls with owners and rent records.','<button class="del" data-act="reset" data-confirm="Tap again to delete everything">Reset to sample farm</button>')}
   </div><h2 style="margin-bottom:12px">Backup</h2><div class="cards">
   ${card('Back up','Copies all data as text you can paste into Notes or an email'+(local?', or saves it as a file':'')+'. Use it to move data to another device.',`<button data-act="backup">Copy backup</button>${local?' <button data-act="download">Save backup file</button>':''}`)}
   ${card('Restore','Replaces all data with a backup from this or another device.','<button data-act="restore">Restore from backup</button>')}
-  ${card('Delete all data','Removes every horse, rider, trainer, arena, lesson and medication record.','<button class="del" data-act="wipe" data-confirm="Tap again to delete everything">Delete all data</button>')}
+  ${card('Delete all data','Removes every horse, rider, trainer, arena, lesson, medication record, stall and rental.','<button class="del" data-act="wipe" data-confirm="Tap again to delete everything">Delete all data</button>')}
   </div>`;
 }
 route();init();
