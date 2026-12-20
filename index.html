@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bridlewise</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%233b2416'/%3E%3Cpath d='M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38' fill='none' stroke='%23f1e7d6' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. An admin tab switches between admin and trainer views, regenerates two weeks of lessons, backs up and restores data. Trainers book a class in three taps on a phone or tablet. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -154,12 +155,13 @@ body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!importan
 .owe{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:9px;padding:1px 7px}
 @media(max-width:600px){.barn{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.stall{min-height:88px}}
 .demo{margin:0;padding:8px 16px;text-align:center;font-size:14px;font-weight:600;background:var(--sand);color:var(--ink);border-bottom:1px solid var(--line)}body.disp .demo{display:none}
+.brand{display:flex;gap:14px;align-items:flex-start}.logo{width:58px;height:58px;flex:none;margin:-4px -6px 0 -10px}@media(max-width:600px){.logo{width:46px;height:46px}}
 header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;margin-top:2px}
 .pkg{display:grid;grid-template-columns:minmax(0,1.3fr) 100px minmax(0,2fr);gap:8px}@media(max-width:600px){.pkg{grid-template-columns:minmax(0,1fr) 90px}.pkg input:last-child{grid-column:1/-1}}
 .foot{color:var(--mut);font-size:13px;padding-top:8px;padding-bottom:28px;border-top:1px solid var(--line);margin-top:12px}body.disp .foot{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-<header class="band"><div class="wrap top"><div><h1>Bridlewise</h1><p id="status"></p><p id="who"></p></div>
+<header class="band"><div class="wrap top"><div class="brand"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#3b2416" stroke="#e8334f" stroke-width="6"/></svg><div><h1>Bridlewise</h1><p id="status"></p><p id="who"></p></div></div>
 <nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#admin">Admin</a></nav></div></header>
 <p id="demo" class="demo" hidden></p><main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
 <footer class="wrap foot">Bridlewise by Cahoot Technologies, Inc. · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.</footer>
