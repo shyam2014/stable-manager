@@ -536,7 +536,7 @@ function entryIssues(e){
   if(e.place==='Scratched')return out;
   const end=sh.end||sh.start,rated=['A','B','C'].includes(sh.rating),dates=showDates(sh);
   if(H.active===false)E(`${H.name} is marked out of work`);
-  if(!H.coggins)E(`${H.name} has no Coggins test on file`);else if(addYr(H.coggins,1)<end)E(`${H.name}'s Coggins (${dmy(H.coggins)}) runs out before the show ends`);
+  if(!H.coggins)E(`${H.name} has no Coggins test on file`);else{const x=addYr(H.coggins,1);if(x<end)E(x<=today()?`${H.name}'s Coggins expired on ${dmy(x)} (test dated ${dmy(H.coggins)}); needs a new test before the show`:x<sh.start?`${H.name}'s Coggins expires on ${dmy(x)}, before the show; needs a new test`:`${H.name}'s Coggins expires on ${dmy(x)}, during the show; needs a new test`)}
   const V=rated?E:W;if(!H.vaccines)V(`${H.name} has no flu/rhino vaccine on file`);else if(addMo(H.vaccines,6)<sh.start)V(`${H.name}'s flu/rhino vaccine (${dmy(H.vaccines)}) is over 6 months old by the show`);
   if(sh.outOfState&&(!H.healthCert||H.healthCert>sh.start||addD(H.healthCert,30)<sh.start))W(`${H.name} needs a health certificate dated within 30 days of the show`);
   if(R){const li=LV.indexOf(e.division),ri=LV.indexOf(R.level);if(li-ri>=2)E(`${R.name} (${R.level}) is entered two levels up in ${e.division}`);else if(li>ri)W(`${R.name} (${R.level}) is showing a level up in ${e.division}`);
