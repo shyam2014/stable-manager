@@ -107,6 +107,7 @@ body.disp header{display:none}
 body.disp main{max-width:none;padding:0 2vw}
 body.disp #tools{position:fixed;right:12px;bottom:12px;padding:0;opacity:.3;z-index:5}body.disp #tools:hover,body.disp #tools:focus-within{opacity:1}
 body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
+.dpow{margin:2vh 0 1vh;text-align:right;font-size:clamp(12px,0.9vw,18px);color:#a8957f}.foot a{color:inherit}
 .dtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;padding:2.5vh 0 1.5vh;border-bottom:2px solid #3a2c20}
 .dtop h1{font-size:clamp(28px,3.2vw,64px)}
 .clock{font:700 clamp(40px,5vw,104px)/1 "Barlow Semi Condensed",sans-serif}
@@ -155,16 +156,16 @@ body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!importan
 .owe{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:9px;padding:1px 7px}
 @media(max-width:600px){.barn{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.stall{min-height:88px}}
 .demo{margin:0;padding:8px 16px;text-align:center;font-size:14px;font-weight:600;background:var(--sand);color:var(--ink);border-bottom:1px solid var(--line)}body.disp .demo{display:none}
-.brand{display:flex;gap:14px;align-items:flex-start}.logo{width:58px;height:58px;flex:none;margin:-4px -6px 0 -10px}@media(max-width:600px){.logo{width:46px;height:46px}}
+.brand{display:flex;gap:14px;align-items:flex-start}.logo{width:38px;height:48px;flex:none;margin-top:2px}@media(max-width:600px){.logo{width:30px;height:38px}}
 header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;margin-top:2px}
 .pkg{display:grid;grid-template-columns:minmax(0,1.3fr) 100px minmax(0,2fr);gap:8px}@media(max-width:600px){.pkg{grid-template-columns:minmax(0,1fr) 90px}.pkg input:last-child{grid-column:1/-1}}
 .foot{color:var(--mut);font-size:13px;padding-top:8px;padding-bottom:28px;border-top:1px solid var(--line);margin-top:12px}body.disp .foot{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-<header class="band"><div class="wrap top"><div class="brand"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#3b2416" stroke="#e8334f" stroke-width="6"/></svg><div><h1>Bridlewise</h1><p id="status"></p><p id="who"></p></div></div>
+<header class="band"><div class="wrap top"><div class="brand"><svg class="logo" viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#3b2416" stroke="#e8334f" stroke-width="6"/></svg><div><h1>Bridlewise</h1><p id="status"></p><p id="who"></p></div></div>
 <nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#admin">Admin</a></nav></div></header>
 <p id="demo" class="demo" hidden></p><main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
-<footer class="wrap foot">Bridlewise by Cahoot Technologies, Inc. · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.</footer>
+<footer class="wrap foot">Powered by <a href="https://cahoottechnologies.com" target="_blank" rel="noopener">Cahoot Technologies, Inc.</a> · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.</footer>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
 <button id="fab" class="pri" data-act="quick" aria-label="Book a class">+ Book</button>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" class="sm">Undo</button></div>
@@ -334,7 +335,7 @@ function vDisplay(){
   const tk=ls.filter(l=>toMin(l.start)>now&&toMin(l.start)<=now+60).flatMap(l=>(l.pairs||[]).filter(p=>p.horseId).map(p=>`<div class="tk"><b>${esc(nm('horses',p.horseId))}</b> <span class="dmuted">for ${l.start}</span><br>${esc(nm('riders',p.riderId)||'Staff')} · ${esc(nm('arenas',l.arenaId))}</div>`));
   const hs=all('horses').sort(byName),off=hs.filter(h=>h.active===false||restrictionOf(h.id,d)==='rest'),light=hs.filter(h=>h.active!==false&&restrictionOf(h.id,d)==='light');
   return `<div class="dtop"><div><h1>Today's lessons</h1><div class="dmuted" style="font-size:clamp(16px,1.4vw,30px)">${esc(nice(d))}</div></div><div class="clock">${esc(n.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}</div></div>
-  <div class="dgrid"><div class="dars">${cols||'<p>No arenas set up yet.</p>'}</div><aside class="dside"><h2>Tack up next</h2>${tk.join('')||'<p class="dmuted">Nothing starting in the next hour</p>'}${off.length?`<h2 style="margin-top:3vh">Not working today</h2><div class="tk">${off.map(h=>esc(h.name)).join(', ')}</div>`:''}${light.length?`<h2 style="margin-top:3vh">Light work only</h2><div class="tk">${light.map(h=>esc(h.name)).join(', ')}</div>`:''}</aside></div>`;
+  <div class="dgrid"><div class="dars">${cols||'<p>No arenas set up yet.</p>'}</div><aside class="dside"><h2>Tack up next</h2>${tk.join('')||'<p class="dmuted">Nothing starting in the next hour</p>'}${off.length?`<h2 style="margin-top:3vh">Not working today</h2><div class="tk">${off.map(h=>esc(h.name)).join(', ')}</div>`:''}${light.length?`<h2 style="margin-top:3vh">Light work only</h2><div class="tk">${light.map(h=>esc(h.name)).join(', ')}</div>`:''}</aside></div><p class="dpow">Bridlewise · Powered by Cahoot Technologies, Inc.</p>`;
 }
 function loadPanel(d){
   const hs=all('horses').map(h=>{const x=horseDay(h.id,d);return{h,...x,p:h.maxMinutes?x.min/h.maxMinutes:0,r:restrictionOf(h.id,d)}}).sort((a,b)=>(a.h.active===false)-(b.h.active===false)||b.p-a.p||byName(a.h,b.h));
