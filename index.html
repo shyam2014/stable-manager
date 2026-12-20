@@ -124,7 +124,7 @@ body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
 .dmuted{color:#bba895}
 @media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 #who{margin:6px 0 0;color:#f6ede2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#who:empty{display:none}#who button{background:transparent;color:#fff;border-color:#fff8;min-height:36px;font-size:14px}
-body.trainer nav a[href="#admin"],body.trainer nav a[href="#stalls"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
+body.trainer nav a[href="#admin"],body.trainer nav a[href="#stalls"],body.trainer nav a[href="#leasing"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
 .chip.other{opacity:.38}.chip.mine{box-shadow:0 0 0 3px var(--ink)}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .qs h3{font-size:17px;margin:0 0 8px}
@@ -153,6 +153,7 @@ body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!importan
 .stall.free{border:2px solid var(--ok)}.stall.free .who{color:var(--ok)}
 .stall.res{border:2px dashed var(--warn)}.stall.res .who{color:var(--warn)}
 .stall.maint{background:repeating-linear-gradient(45deg,var(--sand) 0 8px,var(--card) 8px 16px);color:var(--mut)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.lgrid .card{display:grid;gap:4px;align-content:start}
 .owe{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:9px;padding:1px 7px}
 @media(max-width:600px){.barn{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.stall{min-height:88px}}
 .demo{margin:6px 0 0;font-size:13px;font-style:italic;color:var(--mut)}body.disp .demo{display:none}
@@ -166,7 +167,7 @@ header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;marg
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="band"><div class="platform"><div class="wrap pbar"><span class="pbrand"><svg viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#2a190f" stroke="#e8334f" stroke-width="6"/></svg><b>Bridlewise</b><span class="ptag">Run your barn on a light rein.</span></span><span id="pfarm" class="ptag"></span></div></div><div class="wrap top"><div class="brand"><svg class="logo" viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#3b2416" stroke="#e8334f" stroke-width="6"/></svg><div><h1>Bridlewise</h1><p class="punch">Run your barn on a light rein.</p><p id="status"></p><p id="who"></p></div></div>
-<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#admin">Admin</a></nav></div></header>
+<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#leasing">Leasing</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
 <footer class="wrap foot">Powered by <a href="https://cahoottechnologies.com" target="_blank" rel="noopener">Cahoot Technologies, Inc.</a> · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.<span id="store"></span><p id="demo" class="demo" hidden></p></footer>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
@@ -179,7 +180,7 @@ const TYPES=['Pony','Horse','Senior','Young'];
 const TDEF={Pony:{maxLessons:3,maxMinutes:120,maxRiderKg:55},Horse:{maxLessons:4,maxMinutes:180,maxRiderKg:100},Senior:{maxLessons:2,maxMinutes:60,maxRiderKg:85},Young:{maxLessons:2,maxMinutes:60,maxRiderKg:85}};
 const FREQ=['Once daily','Twice daily','Three times daily','Every other day','Weekly','Single dose','As needed'];
 const RESTR=[['none','Normal work'],['light','Light work only'],['rest','Box rest, no work']];
-const COLS=['horses','riders','trainers','arenas','lessons','meds','stalls','rentals'];
+const COLS=['horses','riders','trainers','arenas','lessons','meds','stalls','rentals','leases'];
 const XCOLS=[...COLS,'settings'];
 const S={};XCOLS.forEach(c=>S[c]=new Map());
 const $=s=>document.querySelector(s);
@@ -258,6 +259,8 @@ function issues(L){
     if(H.maxLessons&&d.n>+H.maxLessons)E(`${H.name} would work ${d.n} sessions this day (limit ${H.maxLessons})`);
     if(H.maxMinutes&&d.min>+H.maxMinutes)E(`${H.name} would work ${d.min} min this day (limit ${H.maxMinutes})`);
     d.ls.filter(o=>o.id!==L.id).forEach(o=>{const gap=Math.max(toMin(L.start)-toMin(endOf(o)),toMin(o.start)-toMin(endOf(L)));if(gap>=0&&gap<15)W(`${H.name} gets no rest break next to the ${o.start} session`)});
+    const dw=pd(L.date).getDay();leaseOn(H.id,L.date).forEach(ls=>{if(R&&R.id===ls.riderId)return;const who=lessee(ls);
+      if(ls.kind==='full')E(`${H.name} is on full lease to ${who}`);else if((ls.days||[]).includes(dw))W(`${H.name} is ${who}'s on ${DAYN[dw]}days (${LKIND[ls.kind].toLowerCase()})`)});
     activeMeds(H.id,L.date).forEach(m=>{if(m.restriction==='rest')E(`${H.name} is on box rest (${m.drug})`);else if(m.restriction==='light'){if(li>1)W(`${H.name} is on light work only (${m.drug})`);if(d.min>45)W(`${H.name} is on light work and would do ${d.min} min this day`)}});
   });
   const seen=new Set();return out.filter(([,m])=>!seen.has(m)&&seen.add(m));
@@ -266,10 +269,10 @@ const errCount=l=>issues(l).filter(i=>i[0]==='err').length;
 const loadCls=p=>p>1?'over':p>=.75?'near':'ok';
 
 /* ---------- routing & tools ---------- */
-const VIEWS=['schedule','horses','people','arenas','health','stalls','admin','display'];
+const VIEWS=['schedule','horses','people','arenas','health','stalls','leasing','admin','display'];
 const lay=()=>st.layout||(innerWidth<700?'list':'board');
 function route(){
-  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&(st.view==='admin'||st.view==='stalls'))st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
+  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&['admin','stalls','leasing'].includes(st.view))st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+st.view));
   const T={
     schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span>${me()?'<span class="seg"><button data-act="scope" data-v="mine">My lessons</button><button data-act="scope" data-v="all">Everyone</button></span>':''}<span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="quick">Book a class</button>`,
@@ -278,6 +281,7 @@ function route(){
     display:`<button data-act="fs">Full screen</button><button data-act="exit">Exit display</button>`,
     admin:``,
     stalls:`<input type="search" id="q" placeholder="Search stall, owner or horse" aria-label="Search stalls"><select id="sbarn" aria-label="Barn"></select><select id="sstat" aria-label="Status"><option value="">All stalls</option><option value="free">Available</option><option value="let">Let</option><option value="res">Reserved</option><option value="maint">Maintenance</option></select><span class="sp"></span><button data-act="rent">Rent a stall</button><button class="pri" data-act="new" data-c="stalls">Add stall</button>`,
+    leasing:`<input type="search" id="q" placeholder="Search horse or lessee" aria-label="Search leases"><span class="sp"></span><button class="pri" data-act="newlease">New lease</button>`,
     arenas:`<span class="sp"></span><button class="pri" data-act="new" data-c="arenas">Add arena</button>`,
     health:`<input type="date" id="dpick" aria-label="Date"><select id="hfilter" aria-label="Horse"></select><span class="sp"></span><button class="pri" data-act="new" data-c="meds">Add medication</button>`}[st.view];
   $('#tools').innerHTML=T;
@@ -300,12 +304,12 @@ function render(){
   const sb=$('#sbarn');if(sb&&document.activeElement!==sb){sb.innerHTML='<option value="">All barns</option>'+[...new Set(all('stalls').map(x=>x.barn).filter(Boolean))].sort().map(b=>`<option>${esc(b)}</option>`).join('');sb.value=st.barn}
   document.querySelectorAll('[data-act=lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lay()));
   document.querySelectorAll('[data-act=scope]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.scope));
-  document.body.classList.toggle('trainer',!!me());if(me()&&(st.view==='admin'||st.view==='stalls')){location.hash='schedule';return}
+  document.body.classList.toggle('trainer',!!me());if(me()&&['admin','stalls','leasing'].includes(st.view)){location.hash='schedule';return}
   const T=me();$('#who').innerHTML=T?`<span>Trainer view: <b>${esc(T.name)}</b></span><button data-act="as" data-id="">Switch to admin</button>`:'';
   const v=$('#view');
   if(st.view==='display'){v.innerHTML=vDisplay();return}
   if(st.view!=='admin'&&st.view!=='stalls'&&mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
-  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,stalls:vStalls,admin:vAdmin}[st.view]();
+  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,stalls:vStalls,leasing:vLeasing,admin:vAdmin}[st.view]();
 }
 function emptyFarm(){return `<div class="empty"><h2>Set up your farm</h2><p>Add your arenas, horses, riders and trainers, then book lessons on the day board. Or load a sample farm to try it out, and delete it later.</p><button class="pri" data-act="sample">Load sample farm</button> <button data-act="new" data-c="arenas">Add an arena</button> <button data-act="new" data-c="horses">Add a horse</button></div>`}
 
@@ -351,7 +355,7 @@ function vHorses(){
   if(!S.horses.size)return `<div class="empty"><p>No horses yet.</p><button class="pri" data-act="new" data-c="horses">Add horse</button></div>`;
   return `<div class="sec"><h2>${hs.length} horse${hs.length===1?'':'s'}</h2><p class="note">Week from ${esc(short(wk[0]))}: ridden minutes each day, coloured against the horse's limit. Limits default by type (pony ${TDEF.Pony.maxMinutes}, horse ${TDEF.Horse.maxMinutes}, senior and young ${TDEF.Senior.maxMinutes} min a day) and can be changed per horse.</p><div class="scroll"><table class="stack"><thead><tr><th>Horse</th><th>Type</th><th>Suits</th><th>Daily limits</th><th>This week</th><th>Health</th></tr></thead><tbody>${hs.map(h=>{
     const meds=activeMeds(h.id,st.date),r=restrictionOf(h.id,st.date);
-    return `<tr class="click" data-act="edit" data-c="horses" data-id="${esc(h.id)}"><td><b>${esc(h.name)}</b>${h.active===false?' <span class="tag">Out of work</span>':''}<br><span class="note">${esc([h.breed,h.age?h.age+' yrs':''].filter(Boolean).join(', '))}</span></td><td>${esc(h.type)}</td><td>${esc((h.levels||[]).join(', '))}</td><td>${esc(h.maxLessons||'–')} sessions<br>${esc(h.maxMinutes||'–')} min · rider ≤ ${esc(h.maxRiderKg||'–')} kg</td><td><div class="wk">${wk.map(d=>{const x=horseDay(h.id,d);const p=h.maxMinutes?x.min/h.maxMinutes:0;return `<i class="${x.min?loadCls(p):''}" title="${esc(short(d))}: ${x.min} min">${x.min||''}</i>`}).join('')}</div></td><td>${meds.length?meds.map(m=>esc(m.drug)).join(', '):'<span class="note">None active</span>'}${r?` <span class="tag ${r}">${r==='rest'?'Box rest':'Light work'}</span>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+    return `<tr class="click" data-act="edit" data-c="horses" data-id="${esc(h.id)}"><td><b>${esc(h.name)}</b>${h.active===false?' <span class="tag">Out of work</span>':''}${(()=>{const c=leaseOn(h.id,st.date);return c.length?` <span class="tag">${c.some(l=>l.kind==='full')?'Leased':LKIND[c[0].kind]}</span>`:+h.leaseFee?' <span class="tag">For lease</span>':''})()}<br><span class="note">${esc([h.breed,h.age?h.age+' yrs':''].filter(Boolean).join(', '))}</span></td><td>${esc(h.type)}</td><td>${esc((h.levels||[]).join(', '))}</td><td>${esc(h.maxLessons||'–')} sessions<br>${esc(h.maxMinutes||'–')} min · rider ≤ ${esc(h.maxRiderKg||'–')} kg</td><td><div class="wk">${wk.map(d=>{const x=horseDay(h.id,d);const p=h.maxMinutes?x.min/h.maxMinutes:0;return `<i class="${x.min?loadCls(p):''}" title="${esc(short(d))}: ${x.min} min">${x.min||''}</i>`}).join('')}</div></td><td>${meds.length?meds.map(m=>esc(m.drug)).join(', '):'<span class="note">None active</span>'}${r?` <span class="tag ${r}">${r==='rest'?'Box rest':'Light work'}</span>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`;
 }
 function vPeople(){
   const q=st.q.toLowerCase(),wk=weekOf(st.date),f=x=>!q||[x.name,x.level,x.contact].join(' ').toLowerCase().includes(q);
@@ -490,17 +494,112 @@ function openRental(rid,pre){
     dlg.close();save('rentals',n,rid?`Rental saved`:`${n.horse} ${n.start>d?'booked into':'moved into'} stall ${s.name}`)};
   hint();if(!dlg.open)dlg.showModal();
 }
-function openPay(rid){
-  const r=S.rentals.get(rid);if(!r)return;const o=owed(r);
-  frm.innerHTML=`<h2 tabindex="-1" autofocus>Record payment</h2><p class="note" style="margin:-8px 0 0">${esc(r.owner)} · ${esc(r.horse)} · stall ${esc(nm('stalls',r.stallId))} · ${money(r.rate)} a month<br>${o>0?`<b style="color:var(--acc)">${money(o)} owed</b>`:'Paid up'}</p>
+function openPay(rid,c='rentals'){
+  const r=S[c].get(rid);if(!r)return;const o=owed(r),L=c==='leases';
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>Record payment</h2><p class="note" style="margin:-8px 0 0">${L?`${esc(lessee(r))} · ${esc(nm('horses',r.horseId))} · ${esc(LKIND[r.kind].toLowerCase())}`:`${esc(r.owner)} · ${esc(r.horse)} · stall ${esc(nm('stalls',r.stallId))}`} · ${money(r.rate)} a month<br>${o>0?`<b style="color:var(--acc)">${money(o)} owed</b>`:'Paid up'}</p>
   <div class="g2"><label>Amount ($)<input name="amount" type="number" min="1" inputmode="decimal" required value="${o>0?o:+r.rate||''}"></label><label>Date<input name="date" type="date" value="${today()}"></label><label>Method<select name="method">${PAYM.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
   <p id="ferr" class="note" style="color:var(--acc)"></p><div class="acts"><button type="button" data-x="cancel">Cancel</button><button class="pri">Record payment</button></div>`;
   frm.oninput=null;frm.onchange=null;frm.onclick=e=>{if(e.target.dataset.x==='cancel')dlg.close()};
   frm.onsubmit=e=>{e.preventDefault();const f=frm.elements,a=+f.amount.value;if(!(a>0)){$('#ferr').textContent='Enter an amount.';return}
     const n={...r,payments:[...(r.payments||[]),{id:uid(),date:f.date.value||today(),amount:a,method:f.method.value}]};const left=owed(n);
-    dlg.close();save('rentals',n,`${money(a)} from ${r.owner} recorded${left>0?`, ${money(left)} still owed`:', paid up'}`)};
+    dlg.close();save(c,n,`${money(a)} from ${L?lessee(r):r.owner} recorded${left>0?`, ${money(left)} still owed`:', paid up'}`)};
   if(!dlg.open)dlg.showModal();
 }
+/* ---------- leasing ---------- */
+const LKIND={full:'Full lease',half:'Half lease',part:'Part lease'};
+const DAYN=['Sun','Mon','Tues','Wednes','Thurs','Fri','Satur'],DAY3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const LSHARE={full:1,half:.55,part:.35};
+const leaseOn=(hid,d)=>all('leases').filter(l=>l.horseId===hid&&l.start<=d&&(!l.end||l.end>d));
+const lessee=l=>nm('riders',l.riderId)||'a rider';
+const lDays=l=>l.kind==='full'?'Every day':(l.days||[]).length?[...l.days].sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>DAY3[i]).join(', '):'Days not set';
+const lFee=(h,k)=>h&&+h.leaseFee?Math.round(+h.leaseFee*LSHARE[k]/5)*5:'';
+function vLeasing(){
+  const d=today(),ls=all('leases'),q=st.q.toLowerCase();
+  const hn=l=>nm('horses',l.horseId)||'Removed horse';
+  const match=l=>!q||[hn(l),lessee(l),LKIND[l.kind]].join(' ').toLowerCase().includes(q);
+  const avail=all('horses').filter(h=>h.active!==false&&+h.leaseFee>0).map(h=>({h,cur:all('leases').filter(l=>l.horseId===h.id&&(!l.end||l.end>d))})).filter(x=>!x.cur.some(l=>l.kind==='full')).filter(x=>!q||x.h.name.toLowerCase().includes(q)).sort((a,b)=>byName(a.h,b.h));
+  if(!ls.length)return `<div class="empty"><h2>Horse leasing</h2><p>Lease school or owner horses to riders: full lease, half lease on set days, or a part lease. Bridlewise checks stop anyone else being booked on a leased horse when it belongs to the lessee.</p><button class="pri" data-act="leasesample">Add sample leases</button> <button data-act="newlease">New lease</button></div>${avail.length?availSec(avail):''}`;
+  const act=ls.filter(l=>l.start<=d&&(!l.end||l.end>d)).filter(match).sort((a,b)=>hn(a).localeCompare(hn(b))),up=ls.filter(l=>l.start>d).filter(match).sort((a,b)=>a.start.localeCompare(b.start)),past=ls.filter(l=>l.end&&l.end<=d).filter(match).sort((a,b)=>b.end.localeCompare(a.end));
+  const allAct=ls.filter(l=>l.start<=d&&(!l.end||l.end>d)),inc=allAct.reduce((t,l)=>t+(+l.rate||0),0);
+  const debts=ls.map(l=>({l,o:owed(l)})).filter(x=>x.o>0),tot=debts.reduce((t,x)=>t+x.o,0);
+  const soon=addD(d,30),ending=allAct.filter(l=>l.end&&l.end<=soon);
+  const row=l=>{const o=owed(l),R=S.riders.get(l.riderId),H=S.horses.get(l.horseId);return `<tr class="click" data-act="lease" data-id="${esc(l.id)}"><td><b>${esc(hn(l))}</b><br><span class="note">${esc(H?.type||'')}</span></td><td>${esc(lessee(l))}<br><span class="note">${esc(R?.level||'')}</span></td><td>${esc(LKIND[l.kind])}<br><span class="note">${esc(lDays(l))}</span></td><td>${l.start>d?'Starts '+esc(dmy(l.start)):'Since '+esc(dmy(l.start))}<br><span class="note">${l.end?'until '+esc(dmy(l.end)):'ongoing'}</span></td><td>${money(l.rate)}</td><td>${o>0?`<b style="color:var(--acc)">${money(o)}</b>`:'<span class="note">Paid up</span>'}</td><td>${o>0?`<button class="sm" data-act="lpay" data-id="${esc(l.id)}">Record payment</button>`:''}</td></tr>`};
+  const head='<thead><tr><th>Horse</th><th>Lessee</th><th>Lease</th><th>Dates</th><th>Monthly</th><th>Owed</th><th></th></tr></thead>';
+  return `<div class="sec"><h2>Horse leasing</h2><div class="kpis"><div><b>${allAct.length}</b><span>active lease${allAct.length===1?'':'s'}</span></div><div><b>${new Set(allAct.map(l=>l.horseId)).size}</b><span>horses on lease</span></div><div><b>${avail.length}</b><span>available to lease</span></div><div><b>${money(inc)}</b><span>lease income a month</span></div><div class="${tot?'bad':''}"><b>${money(tot)}</b><span>owed by ${debts.length} lessee${debts.length===1?'':'s'}</span></div></div>
+  <p class="note">Full lease: the horse is the lessee's alone. Half and part leases: the lessee has the horse on set days, and the farm can use it on the others. Bookings for anyone else on those days fail Bridlewise checks.</p>
+  <h3 class="bh">Active leases</h3>${act.length?`<div class="scroll"><table class="stack">${head}<tbody>${act.map(row).join('')}</tbody></table></div>`:'<p class="note">No active leases match.</p>'}</div>
+  ${up.length?`<div class="sec"><h2>Starting soon</h2><div class="scroll"><table class="stack">${head}<tbody>${up.map(row).join('')}</tbody></table></div></div>`:''}
+  ${ending.length?`<div class="sec"><h2>Ending in the next 30 days</h2><ul class="note">${ending.map(l=>`<li><b>${esc(hn(l))}</b> · ${esc(lessee(l))} · ends ${esc(dmy(l.end))}</li>`).join('')}</ul></div>`:''}
+  ${availSec(avail)}
+  ${past.length?`<div class="sec"><details><summary>Previous leases (${past.length})</summary><div class="scroll"><table class="stack">${head}<tbody>${past.map(row).join('')}</tbody></table></div></details></div>`:''}`;
+}
+function availSec(avail){
+  return `<div class="sec"><h2>Available to lease</h2>${avail.length?`<div class="lgrid">${avail.map(({h,cur})=>{const taken=cur.flatMap(l=>l.days||[]);return `<div class="card"><h3>${esc(h.name)} <span class="tag">${esc(h.type)}</span></h3><div class="m">${esc(h.breed||'')}${h.age?', '+esc(h.age)+' yrs':''}</div><div class="m">Suits ${esc((h.levels||[]).join(', ')||'any level')} · rider ≤ ${esc(h.maxRiderKg||'–')} kg</div><div><b>${money(h.leaseFee)}</b> a month full lease · half ${money(lFee(h,'half'))}</div>${cur.length?`<div class="m">Already leased: ${esc(cur.map(l=>lessee(l)+' ('+lDays(l)+(l.start>today()?', from '+dmy(l.start):'')+')').join('; '))}. Free days: ${esc(DAY3.filter((x,i)=>!taken.includes(i)).join(', ')||'none')}</div>`:''}<button class="sm" data-act="newlease" data-id="${esc(h.id)}" style="justify-self:start">Lease ${esc(h.name)}</button></div>`}).join('')}</div>`:'<p class="note">No horses are listed for lease. Add a lease price on a horse to list it here.</p>'}</div>`;
+}
+function openLease(id,pre){
+  const d=today(),o=id?S.leases.get(id):{id:uid(),horseId:'',riderId:'',kind:'full',days:[],start:d,end:'',deposit:'',includes:'',notes:'',payments:[],...pre};if(!o)return;
+  if(!id&&o.rate==null)o.rate=lFee(S.horses.get(o.horseId),o.kind);
+  const hs=all('horses').filter(h=>h.active!==false||h.id===o.horseId).sort(byName),rs=all('riders').sort(byName);
+  const ow=id?owed(o):0,pays=id?(o.payments||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))):[],live=id&&o.start<=d&&(!o.end||o.end>d);
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>${id?'Lease: '+esc(nm('horses',o.horseId))+' to '+esc(lessee(o)):'New lease'}</h2>
+  ${id?`<div class="iss${ow>0?'':' clear'}">${ow>0?`<b style="color:var(--acc)">${money(ow)} owed</b> · billed ${billed(o)} month${billed(o)>1?'s':''} (${money(billed(o)*o.rate)}), paid ${money(paid(o))}`:o.start>d?'Not started yet':`Paid up${ow<0?`: ${money(-ow)} in credit`:''}`}</div>
+  <div class="acts" style="justify-content:flex-start"><button type="button" class="pri" data-x="pay">Record payment</button>${live?'<button type="button" class="del" data-x="end">End lease today</button>':''}</div>
+  ${pays.length?`<details><summary>Payments (${pays.length})</summary><table><tbody>${pays.slice(0,24).map(p=>`<tr><td>${esc(dmy(p.date))}</td><td>${money(p.amount)}</td><td class="note">${esc(p.method||'')}</td></tr>`).join('')}</tbody></table></details>`:''}`:''}
+  <div class="g2"><label>Horse<select name="horseId" required><option value="">Choose a horse</option>${hs.map(h=>{const c=leaseOn(h.id,d).filter(l=>l.id!==o.id);return `<option value="${esc(h.id)}"${h.id===o.horseId?' selected':''}>${esc(h.name)} · ${esc(h.type)}${c.some(l=>l.kind==='full')?' · on full lease':c.length?' · half leased':+h.leaseFee?' · '+money(h.leaseFee)+'/mo':''}</option>`}).join('')}</select></label>
+  <label>Lessee (rider)<select name="riderId" required><option value="">Choose a rider</option>${rs.map(r=>`<option value="${esc(r.id)}"${r.id===o.riderId?' selected':''}>${esc(r.name)} · ${esc(r.level)}</option>`).join('')}</select></label>
+  <label>Lease type<select name="kind">${Object.entries(LKIND).map(([k,v])=>`<option value="${k}"${k===o.kind?' selected':''}>${v}</option>`).join('')}</select></label>
+  <label>Monthly fee ($)<input name="rate" type="number" min="0" inputmode="decimal" value="${esc(o.rate)}"></label>
+  <label>Start date<input name="start" type="date" value="${esc(o.start)}"></label><label>End date (blank if ongoing)<input name="end" type="date" value="${esc(o.end)}"></label>
+  <label>Deposit ($)<input name="deposit" type="number" min="0" inputmode="decimal" value="${esc(o.deposit)}"></label><label>Includes<input name="includes" value="${esc(o.includes)}" placeholder="e.g. 1 lesson a week, local shows"></label></div>
+  <fieldset id="ldays"><legend>Lessee's days</legend>${[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="days" value="${i}"${(o.days||[]).includes(i)?' checked':''}>${DAY3[i]}</label>`).join('')}</fieldset>
+  <p class="note" id="lhint"></p><label>Notes: tack, shows, insurance, vet and farrier split<textarea name="notes">${esc(o.notes)}</textarea></label><p id="ferr" class="note" style="color:var(--acc)"></p>
+  <div class="acts">${id?'<button type="button" class="del" data-x="del">Delete lease</button>':''}<button type="button" data-x="cancel">Cancel</button><button class="pri">${id?'Save':'Start lease'}</button></div>`;
+  const f=frm.elements;let manual=!!id;
+  const hint=()=>{const H=S.horses.get(f.horseId.value),R=S.riders.get(f.riderId.value),k=f.kind.value,m=[];$('#ldays').hidden=k==='full';
+    if(H&&+H.leaseFee)m.push(`${H.name}: ${money(H.leaseFee)} a month full lease, so suggested ${LKIND[k].toLowerCase()} fee ${money(lFee(H,k))}.`);else if(H)m.push(`${H.name} has no lease price set; enter the fee.`);
+    if(H&&R&&H.levels&&!H.levels.includes(R.level))m.push(`${H.name} isn't marked suitable for ${R.level} riders.`);
+    $('#lhint').textContent=m.join(' ')};
+  frm.oninput=e=>{if(e.target.name==='rate')manual=true;if(['horseId','kind'].includes(e.target.name)&&!manual)f.rate.value=lFee(S.horses.get(f.horseId.value),f.kind.value);hint()};frm.onchange=null;
+  frm.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+    if(x==='cancel')dlg.close();
+    else if(x==='pay')openPay(o.id,'leases');
+    else if(x==='del'){dlg.close();remove('leases',id,`Deleted lease of ${nm('horses',o.horseId)}`)}
+    else if(x==='end'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to end the lease';return}dlg.close();const n={...o,end:d};await save('leases',n,`Lease ended: ${nm('horses',o.horseId)} back with the farm${owed(n)>0?', '+money(owed(n))+' still owed':''}`)}};
+  frm.onsubmit=e=>{e.preventDefault();const k=f.kind.value;
+    const n={...o,horseId:f.horseId.value,riderId:f.riderId.value,kind:k,days:k==='full'?[]:[...frm.querySelectorAll('[name=days]:checked')].map(i=>+i.value),rate:f.rate.value===''?lFee(S.horses.get(f.horseId.value),k)||0:+f.rate.value,start:f.start.value||d,end:f.end.value,deposit:f.deposit.value===''?'':+f.deposit.value,includes:f.includes.value.trim(),notes:f.notes.value.trim()};
+    const err=m=>{$('#ferr').textContent=m};
+    if(!n.horseId)return err('Choose a horse.');if(!n.riderId)return err('Choose the rider who is leasing.');
+    if(n.end&&n.end<=n.start)return err('End date must be after the start date.');
+    if(k!=='full'&&!n.days.length)return err(`Tick the lessee's days for a ${LKIND[k].toLowerCase()}.`);
+    const H=S.horses.get(n.horseId),R=S.riders.get(n.riderId);
+    if(R&&R.weightKg&&H.maxRiderKg&&+R.weightKg>+H.maxRiderKg)return err(`${R.name} (${R.weightKg} kg) is over ${H.name}'s ${H.maxRiderKg} kg rider limit.`);
+    if(H.active===false&&!id)return err(`${H.name} is marked out of work.`);
+    const clash=all('leases').find(x=>x.id!==n.id&&x.horseId===n.horseId&&x.start<(n.end||'9999')&&n.start<(x.end||'9999')&&(x.kind==='full'||k==='full'||(x.days||[]).some(i=>n.days.includes(i))));
+    if(clash)return err(clash.kind==='full'||k==='full'?`${H.name} is leased to ${lessee(clash)} from ${dmy(clash.start)}${clash.end?' to '+dmy(clash.end):''}. A full lease can't overlap another lease.`:`${H.name} is already ${lessee(clash)}'s on ${(clash.days||[]).filter(i=>n.days.includes(i)).map(i=>DAY3[i]).join(', ')}. Pick other days.`);
+    dlg.close();save('leases',n,id?'Lease saved':`${H.name} leased to ${R.name}${n.start>d?' from '+dmy(n.start):''}`)};
+  hint();if(!dlg.open)dlg.showModal();
+}
+function sampleLeases(){
+  const T=today(),rnd=seeded('leases'),out=[],hs=[];
+  const FEE={h3:650,h4:900,h7:600,h16:750,h17:950,h19:850,h25:400,h27:450,h30:600,h32:900,h33:950,h35:700};
+  Object.entries(FEE).forEach(([id,fee])=>{const h=S.horses.get(id);if(h&&!+h.leaseFee){const n={...h,leaseFee:fee};S.horses.set(id,n);hs.push(n)}});
+  const used=new Set(all('leases').map(l=>l.riderId));
+  const who=(hid,lv)=>{const H=S.horses.get(hid);return all('riders').filter(r=>r.level===LV[lv]&&!used.has(r.id)&&(!H.maxRiderKg||+r.weightKg<=+H.maxRiderKg)).sort(byName)[0]};
+  const back=m=>{const x=pd(T);x.setMonth(x.getMonth()-m);x.setDate(1+Math.floor(rnd()*20));return ymd(x)};
+  const mk=(hid,lv,kind,days,start,end,skip,includes)=>{const H=S.horses.get(hid),R=H&&who(hid,lv);if(!R)return;used.add(R.id);
+    const l={id:'ls'+(out.length+1),horseId:hid,riderId:R.id,kind,days,start,end,rate:lFee(H,kind),deposit:lFee(H,kind),includes,notes:'',payments:[],sample:true};
+    const n=billed(l),a=pd(start);for(let i=0;i<n-skip;i++){const dt=ymd(new Date(a.getFullYear(),a.getMonth()+i,i?1+Math.floor(rnd()*5):a.getDate()));l.payments.push({id:'p'+l.id+'-'+i,date:dt>T?T:dt,amount:l.rate,method:['Bank transfer','Card','Cheque'][i%3]})}
+    out.push(l)};
+  mk('h17',4,'full',[],back(5),'',1,'Weekly lesson and shows');
+  mk('h33',3,'full',[],back(2),'',0,'Weekly lesson');
+  mk('h16',2,'half',[2,4,6],back(8),'',0,'1 lesson a week');
+  mk('h16',2,'half',[1,3,0],back(3),'',1,'');
+  mk('h25',1,'part',[6],back(1),'',0,'Saturday ride');
+  mk('h32',3,'full',[],addD(T,10),'',0,'Weekly lesson and shows');
+  const e=back(2);mk('h3',2,'half',[2,5],(()=>{const x=pd(e);x.setMonth(x.getMonth()-6);return ymd(x)})(),e,0,'');
+  return[...hs.map(h=>['horses',h]),...out.map(l=>['leases',l])];
+}
+async function loadLeaseSample(){const recs=sampleLeases();recs.forEach(([c,o])=>S[c].set(o.id,o));render();const f=await writeAll(recs);toast(f?`Leases added, but ${f} records didn't save. Try again.`:`Added ${S.leases.size} sample leases and listed ${all('horses').filter(h=>+h.leaseFee).length} horses for lease.`)}
 function sampleStalls(){
   const rnd=seeded('stalls'),pick=a=>a[Math.floor(rnd()*a.length)],T=today(),out=[];
   const st_=[],rn=[];
@@ -529,7 +628,7 @@ async function loadStallSample(){const recs=sampleStalls();recs.forEach(([c,o])=
 
 /* ---------- forms ---------- */
 const SCH={
- horses:{one:'horse',f:[['name','Name','text',1],['type','Type','select',TYPES],['breed','Breed and colour','text'],['age','Age (years)','number'],['levels','Suitable for','checks',LV],['maxLessons','Max sessions a day','number'],['maxMinutes','Max ridden minutes a day','number'],['maxRiderKg','Rider weight limit (kg)','number'],['active','In work','bool'],['notes','Notes: tack, quirks, feeding','area']]},
+ horses:{one:'horse',f:[['name','Name','text',1],['type','Type','select',TYPES],['breed','Breed and colour','text'],['age','Age (years)','number'],['levels','Suitable for','checks',LV],['maxLessons','Max sessions a day','number'],['maxMinutes','Max ridden minutes a day','number'],['maxRiderKg','Rider weight limit (kg)','number'],['leaseFee','Full lease price a month ($), blank if not for lease','number'],['active','In work','bool'],['notes','Notes: tack, quirks, feeding','area']]},
  riders:{one:'rider',f:[['name','Name','text',1],['level','Level','select',LV],['trainerId','Regular trainer','trainer'],['weightKg','Weight (kg), for horse limits','number'],['contact','Phone or email','text'],['notes','Notes','area']]},
  trainers:{one:'trainer',f:[['name','Name','text',1],['levels','Teaches','checks',LV],['contact','Phone or email','text'],['notes','Notes','area']]},
  arenas:{one:'arena',f:[['name','Name','text',1],['kind','Type','select',['Indoor','Outdoor','Jumping ring','Dressage arena','Round pen','Trail']],['capacity','Max riders at once (default 5)','number'],['notes','Notes: surface, lights','area']]},
@@ -707,6 +806,10 @@ document.addEventListener('click',async e=>{
   else if(act==='profile')openProfile();
   else if(act==='preset'){const pr=PRESETS[a.dataset.v];if(pr)await setProfile({...pr,levels:pr.levels.slice(),board:pr.board.map(b=>b.slice())},`Switched to ${pr.name}`)}
   else if(act==='pay')openPay(id);
+  else if(act==='lease')openLease(id);
+  else if(act==='newlease')openLease(null,id?{horseId:id}:{});
+  else if(act==='lpay')openPay(id,'leases');
+  else if(act==='leasesample'){a.disabled=true;await loadLeaseSample()}
   else if(act==='rent')openRental(null,{});
   else if(act==='stallsample'){a.disabled=true;await loadStallSample()}
   else if(act==='new')openForm(c);
@@ -823,6 +926,7 @@ function buildSample(){
    {id:'m6',horseId:'h2',drug:'Antibiotic eye ointment',dose:'1 cm strip',route:'Eye or ear',freq:'Twice daily',start:D(2),end:D(8),restriction:'none',vet:'Dr. Hale',notes:'Left eye',log:[]},
    {id:'m7',horseId:'h16',drug:'Wormer (ivermectin)',dose:'1 syringe',route:'Oral',freq:'Single dose',start:D(3),end:D(3),restriction:'none',vet:'',notes:'Spring worming round',log:[]}].forEach(m=>add('meds',m));
   sampleStalls().forEach(([c,o])=>S[c].set(o.id,o));
+  sampleLeases().forEach(([c,o])=>S[c].set(o.id,o));
   genLessons(-6,13,false);
   // Two deliberate conflicts today, to show the checks working
   const demo=(start,arenaId,trainerId,level,kind,riderId,horseId,title)=>({id:uid(),date:T,start,minutes:45,arenaId,trainerId,level,kind,title,notes:'Deliberate conflict for the demo',pairs:[{riderId,horseId}],sample:true});
