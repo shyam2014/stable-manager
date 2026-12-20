@@ -124,7 +124,7 @@ body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
 .dmuted{color:#bba895}
 @media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 #who{margin:6px 0 0;color:#f6ede2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#who:empty{display:none}#who button{background:transparent;color:#fff;border-color:#fff8;min-height:36px;font-size:14px}
-body.trainer nav a[href="#admin"],body.trainer nav a[href="#stalls"],body.trainer nav a[href="#leasing"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
+body.trainer nav a[href="#admin"],body.trainer nav a[href="#stalls"],body.trainer nav a[href="#leasing"],body.trainer nav a[href="#billing"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
 .chip.other{opacity:.38}.chip.mine{box-shadow:0 0 0 3px var(--ink)}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .qs h3{font-size:17px;margin:0 0 8px}
@@ -154,6 +154,13 @@ body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!importan
 .stall.res{border:2px dashed var(--warn)}.stall.res .who{color:var(--warn)}
 .stall.maint{background:repeating-linear-gradient(45deg,var(--sand) 0 8px,var(--card) 8px 16px);color:var(--mut)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.lgrid .card{display:grid;gap:4px;align-content:start}
+.testmode{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff4d6;color:#5a3d00;font-size:14px;border:1px solid #f0d58a}
+.rbar .src1,.lg.src1::before{background:var(--band);border-color:var(--band)}.rbar .src2,.lg.src2::before{background:#b07a4f;border-color:#b07a4f}.rbar .src3,.lg.src3::before{background:var(--acc);border-color:var(--acc)}.tag.ok{background:var(--ok);color:#fff}
+.barc{}@media(max-width:600px){.barc{display:none!important}}
+.rbar{display:flex;height:14px;border-radius:7px;overflow:hidden;min-width:4px}.rbar i{display:block}.barc{width:22%}
+.pline{display:flex!important;align-items:center;gap:10px}.pline span{flex:1}.pline input[type=number]{width:120px}
+.receipt table{width:100%;margin:8px 0}.receipt td,.receipt th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}.rhead{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--band);padding-bottom:10px;margin-bottom:8px}.rtot{text-align:right;font-size:18px}
+@media print{body>*:not(dialog){display:none!important}dialog{position:static;border:0;box-shadow:none;max-width:none;width:auto}dialog .acts{display:none}}
 .owe{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:9px;padding:1px 7px}
 @media(max-width:600px){.barn{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.stall{min-height:88px}}
 .demo{margin:6px 0 0;font-size:13px;font-style:italic;color:var(--mut)}body.disp .demo{display:none}
@@ -167,7 +174,7 @@ header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;marg
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="band"><div class="platform"><div class="wrap pbar"><span class="pbrand"><svg viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#2a190f" stroke="#e8334f" stroke-width="6"/></svg><b>Bridlewise</b><span class="ptag">Run your barn on a light rein.</span></span><span id="pfarm" class="ptag"></span></div></div><div class="wrap top"><div class="brand"><svg class="logo" viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#3b2416" stroke="#e8334f" stroke-width="6"/></svg><div><h1>Bridlewise</h1><p class="punch">Run your barn on a light rein.</p><p id="status"></p><p id="who"></p></div></div>
-<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#leasing">Leasing</a><a href="#admin">Admin</a></nav></div></header>
+<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#leasing">Leasing</a><a href="#billing">Billing</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
 <footer class="wrap foot">Powered by <a href="https://cahoottechnologies.com" target="_blank" rel="noopener">Cahoot Technologies, Inc.</a> · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.<span id="store"></span><p id="demo" class="demo" hidden></p></footer>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
@@ -180,7 +187,7 @@ const TYPES=['Pony','Horse','Senior','Young'];
 const TDEF={Pony:{maxLessons:3,maxMinutes:120,maxRiderKg:55},Horse:{maxLessons:4,maxMinutes:180,maxRiderKg:100},Senior:{maxLessons:2,maxMinutes:60,maxRiderKg:85},Young:{maxLessons:2,maxMinutes:60,maxRiderKg:85}};
 const FREQ=['Once daily','Twice daily','Three times daily','Every other day','Weekly','Single dose','As needed'];
 const RESTR=[['none','Normal work'],['light','Light work only'],['rest','Box rest, no work']];
-const COLS=['horses','riders','trainers','arenas','lessons','meds','stalls','rentals','leases'];
+const COLS=['horses','riders','trainers','arenas','lessons','meds','stalls','rentals','leases','payments'];
 const XCOLS=[...COLS,'settings'];
 const S={};XCOLS.forEach(c=>S[c]=new Map());
 const $=s=>document.querySelector(s);
@@ -269,10 +276,10 @@ const errCount=l=>issues(l).filter(i=>i[0]==='err').length;
 const loadCls=p=>p>1?'over':p>=.75?'near':'ok';
 
 /* ---------- routing & tools ---------- */
-const VIEWS=['schedule','horses','people','arenas','health','stalls','leasing','admin','display'];
+const VIEWS=['schedule','horses','people','arenas','health','stalls','leasing','billing','admin','display'];
 const lay=()=>st.layout||(innerWidth<700?'list':'board');
 function route(){
-  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&['admin','stalls','leasing'].includes(st.view))st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
+  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&['admin','stalls','leasing','billing'].includes(st.view))st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+st.view));
   const T={
     schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span>${me()?'<span class="seg"><button data-act="scope" data-v="mine">My lessons</button><button data-act="scope" data-v="all">Everyone</button></span>':''}<span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="quick">Book a class</button>`,
@@ -282,6 +289,7 @@ function route(){
     admin:``,
     stalls:`<input type="search" id="q" placeholder="Search stall, owner or horse" aria-label="Search stalls"><select id="sbarn" aria-label="Barn"></select><select id="sstat" aria-label="Status"><option value="">All stalls</option><option value="free">Available</option><option value="let">Let</option><option value="res">Reserved</option><option value="maint">Maintenance</option></select><span class="sp"></span><button data-act="rent">Rent a stall</button><button class="pri" data-act="new" data-c="stalls">Add stall</button>`,
     leasing:`<input type="search" id="q" placeholder="Search horse or lessee" aria-label="Search leases"><span class="sp"></span><button class="pri" data-act="newlease">New lease</button>`,
+    billing:`<input type="search" id="q" placeholder="Search name" aria-label="Search accounts"><span class="sp"></span><button data-act="prices">Lesson prices</button><button class="pri" data-act="charge">Take payment</button>`,
     arenas:`<span class="sp"></span><button class="pri" data-act="new" data-c="arenas">Add arena</button>`,
     health:`<input type="date" id="dpick" aria-label="Date"><select id="hfilter" aria-label="Horse"></select><span class="sp"></span><button class="pri" data-act="new" data-c="meds">Add medication</button>`}[st.view];
   $('#tools').innerHTML=T;
@@ -304,12 +312,12 @@ function render(){
   const sb=$('#sbarn');if(sb&&document.activeElement!==sb){sb.innerHTML='<option value="">All barns</option>'+[...new Set(all('stalls').map(x=>x.barn).filter(Boolean))].sort().map(b=>`<option>${esc(b)}</option>`).join('');sb.value=st.barn}
   document.querySelectorAll('[data-act=lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lay()));
   document.querySelectorAll('[data-act=scope]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.scope));
-  document.body.classList.toggle('trainer',!!me());if(me()&&['admin','stalls','leasing'].includes(st.view)){location.hash='schedule';return}
+  document.body.classList.toggle('trainer',!!me());if(me()&&['admin','stalls','leasing','billing'].includes(st.view)){location.hash='schedule';return}
   const T=me();$('#who').innerHTML=T?`<span>Trainer view: <b>${esc(T.name)}</b></span><button data-act="as" data-id="">Switch to admin</button>`:'';
   const v=$('#view');
   if(st.view==='display'){v.innerHTML=vDisplay();return}
   if(st.view!=='admin'&&st.view!=='stalls'&&mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
-  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,stalls:vStalls,leasing:vLeasing,admin:vAdmin}[st.view]();
+  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,stalls:vStalls,leasing:vLeasing,billing:vBilling,admin:vAdmin}[st.view]();
 }
 function emptyFarm(){return `<div class="empty"><h2>Set up your farm</h2><p>Add your arenas, horses, riders and trainers, then book lessons on the day board. Or load a sample farm to try it out, and delete it later.</p><button class="pri" data-act="sample">Load sample farm</button> <button data-act="new" data-c="arenas">Add an arena</button> <button data-act="new" data-c="horses">Add a horse</button></div>`}
 
@@ -391,8 +399,8 @@ function vHealth(){
 let LIVERY={},LIVN={};
 /* ---------- farm profile: everything farm-specific lives here ---------- */
 const PRESETS={
- generic:{id:'farm',preset:'generic',name:'Bridlewise',place:'',note:'',accent:'',term:'Livery',levels:LV0.slice(),board:[['Full livery',850,'fed, mucked out, turned out and rugged daily'],['Part livery',575,'stall, feed and turnout; owner does the rest'],['DIY',350,'stall and grazing only; owner does all care'],['Retirement',650,'full care, field-kept, no work']]},
- windsor:{id:'farm',preset:'windsor',name:'Windsor Stables',place:'Georgia · hunter/jumper show barn',note:'Proposal demo. All names, horses, prices and schedules are sample data, not Windsor Stables records.',accent:'#b8143f',term:'Board',levels:['Walk-trot','Cross-rails','Short stirrup','Hunters','Jumpers'],board:[['Full board',1100,'stall, feed, hay, daily turnout and blanketing'],['Full board + training',1850,'full board plus training rides and a weekly lesson'],['Show care',2400,'full board, training, grooming and show-day care'],['Pasture board',550,'field-kept with run-in shelter, feed and hay']]}
+ generic:{id:'farm',preset:'generic',prices:{Private:85,'Semi-private':70,Group:55,'Training ride':65,Hack:45,Clinic:120},name:'Bridlewise',place:'',note:'',accent:'',term:'Livery',levels:LV0.slice(),board:[['Full livery',850,'fed, mucked out, turned out and rugged daily'],['Part livery',575,'stall, feed and turnout; owner does the rest'],['DIY',350,'stall and grazing only; owner does all care'],['Retirement',650,'full care, field-kept, no work']]},
+ windsor:{id:'farm',preset:'windsor',prices:{Private:125,'Semi-private':95,Group:75,'Training ride':90,Hack:60,Clinic:175},name:'Windsor Stables',place:'Georgia · hunter/jumper show barn',note:'Proposal demo. All names, horses, prices and schedules are sample data, not Windsor Stables records.',accent:'#b8143f',term:'Board',levels:['Walk-trot','Cross-rails','Short stirrup','Hunters','Jumpers'],board:[['Full board',1100,'stall, feed, hay, daily turnout and blanketing'],['Full board + training',1850,'full board plus training rides and a weekly lesson'],['Show care',2400,'full board, training, grooming and show-day care'],['Pasture board',550,'field-kept with run-in shelter, feed and hay']]}
 };
 let PROF=null;
 function applyProf(pf){
@@ -505,6 +513,141 @@ function openPay(rid,c='rentals'){
     dlg.close();save(c,n,`${money(a)} from ${L?lessee(r):r.owner} recorded${left>0?`, ${money(left)} still owed`:', paid up'}`)};
   if(!dlg.open)dlg.showModal();
 }
+/* ---------- billing & finance ---------- */
+const LKINDS=['Private','Semi-private','Group','Training ride','Hack','Clinic'];
+const prices=()=>({...PRESETS.generic.prices,...((PRESETS[PROF?.preset]||{}).prices||{}),...(PROF?.prices||{})});
+const priceOf=k=>+(prices()[k]??0);
+const ym=s=>s.slice(0,7),mName=m=>pd(m+'-01').toLocaleDateString(undefined,{month:'short',year:'numeric'});
+const addM=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ymd(d).slice(0,7)};
+const TESTCARD={'4242424242424242':['ok','Visa'],'5555555555554444':['ok','Mastercard'],'378282246310005':['ok','Amex'],'4000000000000002':['declined','Visa'],'4000000000009995':['insufficient','Visa']};
+const TESTACH={'000123456789':'ok','000111111113':'closed'};
+const luhn=n=>{let t=0;[...n].reverse().forEach((c,i)=>{let d=+c;if(i%2){d*=2;if(d>9)d-=9}t+=d});return n.length>=13&&t%10===0};
+const aba=r=>/^\d{9}$/.test(r)&&(3*(+r[0]+ +r[3]+ +r[6])+7*(+r[1]+ +r[4]+ +r[7])+(+r[2]+ +r[5]+ +r[8]))%10===0;
+const paidPays=()=>all('payments').filter(p=>p.status==='paid');
+function lessonCharges(){const d=today(),out=[];all('lessons').forEach(l=>{if(l.date>d)return;(l.pairs||[]).forEach(p=>{if(p.riderId)out.push({riderId:p.riderId,date:l.date,kind:l.kind,amount:l.price!=null&&l.price!==''?+l.price:priceOf(l.kind),start:l.start})})});return out}
+const allocSum=(type,id)=>paidPays().reduce((t,p)=>t+(p.allocs||[]).filter(a=>a.type===type&&a.id===id).reduce((s,a)=>s+(+a.amount||0),0),0);
+const monthsOf=r=>{const d=today();if(!r.start||r.start>d)return[];const e=ym(r.end&&r.end<d?r.end:d),out=[];for(let m=ym(r.start);m<=e;m=addM(m,1))out.push(m);return out};
+function accounts(){
+  const A=new Map(),key=(k,name)=>{if(!A.has(k))A.set(k,{key:k,name,items:[]});return A.get(k)};
+  const lc=lessonCharges(),byR={};lc.forEach(c=>{byR[c.riderId]=(byR[c.riderId]||0)+c.amount});
+  all('riders').forEach(r=>{const a=key('r:'+r.id,r.name);a.riderId=r.id;const o=(byR[r.id]||0)-allocSum('lessons',r.id);a.items.push({type:'lessons',id:r.id,label:'Riding lessons',owed:o})});
+  all('leases').forEach(l=>{const a=key('r:'+l.riderId,lessee(l));a.items.push({type:'lease',id:l.id,label:`${LKIND[l.kind]} of ${nm('horses',l.horseId)}`,owed:owed(l)})});
+  const rn=new Map(all('riders').map(r=>[r.name.toLowerCase(),r.id]));
+  all('rentals').forEach(r=>{const rid=rn.get(String(r.owner).toLowerCase()),a=rid?key('r:'+rid,r.owner):key('o:'+String(r.owner).toLowerCase(),r.owner);a.items.push({type:'stall',id:r.id,label:`Stall ${nm('stalls',r.stallId)} · ${r.horse}`,owed:owed(r)})});
+  A.forEach(a=>{a.bal=a.items.reduce((t,i)=>t+Math.max(0,i.owed),0)});return A;
+}
+function revenue(m){
+  const lc=lessonCharges().filter(c=>ym(c.date)===m).reduce((t,c)=>t+c.amount,0);
+  const rb=all('rentals').filter(r=>monthsOf(r).includes(m)).reduce((t,r)=>t+(+r.rate||0),0);
+  const lb=all('leases').filter(l=>monthsOf(l).includes(m)).reduce((t,l)=>t+(+l.rate||0),0);
+  const inM=x=>String(x.date||'').slice(0,7)===m,sum=a=>a.reduce((t,x)=>t+(+x.amount||0),0);
+  const cl=sum(paidPays().filter(inM).flatMap(p=>(p.allocs||[]).filter(a=>a.type==='lessons')));
+  const cr=sum(all('rentals').flatMap(r=>(r.payments||[]).filter(inM))),cs=sum(all('leases').flatMap(l=>(l.payments||[]).filter(inM)));
+  return{m,lessons:lc,stalls:rb,leases:lb,billed:lc+rb+lb,coll:{lessons:cl,stalls:cr,leases:cs},collected:cl+cr+cs};
+}
+const payDesc=p=>p.method==='Card'?`${p.brand||'Card'} ••${p.last4}`:p.method==='ACH'?`ACH ${p.acctType||''} ••${p.last4}`:p.method;
+function vBilling(){
+  const d=today(),M=ym(d),q=st.q.toLowerCase();
+  const rows=Array.from({length:6},(_,i)=>revenue(addM(M,i-5))),cur=rows[5];
+  const accs=[...accounts().values()],owing=accs.filter(a=>a.bal>0&&(!q||a.name.toLowerCase().includes(q))).sort((a,b)=>b.bal-a.bal),tot=accs.reduce((t,a)=>t+a.bal,0);
+  const mx=Math.max(1,...rows.map(r=>r.billed));
+  const kinds=LKINDS.map(k=>{const c=lessonCharges().filter(x=>x.kind===k&&ym(x.date)===M);return{k,n:c.length,amt:c.reduce((t,x)=>t+x.amount,0)}}).filter(x=>x.n);
+  const pays=all('payments').filter(p=>!q||String(p.payer).toLowerCase().includes(q)).sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date))).slice(0,15);
+  const cell=(v,c)=>`${money(v)}${c!=null?`<br><span class="note">${money(c)} in</span>`:''}`;
+  return `<p class="testmode"><b>Test mode.</b> Card and ACH payments are simulated. No real card or bank details are stored or charged; Stripe would replace this in production.</p>
+  <div class="sec"><h2>Billing and finance</h2><div class="kpis"><div><b>${money(cur.billed)}</b><span>billed in ${esc(mName(M))}</span></div><div><b>${money(cur.collected)}</b><span>collected in ${esc(mName(M))}</span></div><div class="${tot?'bad':''}"><b>${money(tot)}</b><span>outstanding, ${accs.filter(a=>a.bal>0).length} accounts</span></div><div><b>${money(cur.lessons)}</b><span>lessons this month</span></div></div></div>
+  <div class="sec"><h2>Revenue by source</h2><p class="legend"><span class="lg src1">Riding lessons</span><span class="lg src2">Stall rent</span><span class="lg src3">Horse leases</span><span class="note">Billed each month; "in" is what was collected. Riding lessons count from the first lesson booked in Bridlewise${(()=>{const f=all('lessons').map(l=>l.date).sort()[0];return f?` (${esc(dmy(f))})`:''})()}.</span></p>
+  <div class="scroll"><table class="stack rev"><thead><tr><th>Month</th><th>Riding lessons</th><th>Stall rent</th><th>Horse leases</th><th>Total billed</th><th>Collected</th><th class="barc">Mix</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td><b>${esc(mName(r.m))}</b>${r.m===M?'<br><span class="note">to date</span>':''}</td><td>${cell(r.lessons,r.coll.lessons)}</td><td>${cell(r.stalls,r.coll.stalls)}</td><td>${cell(r.leases,r.coll.leases)}</td><td><b>${money(r.billed)}</b></td><td>${money(r.collected)}</td><td class="barc"><div class="rbar" style="width:${Math.round(r.billed/mx*100)}%"><i class="src1" style="flex:${r.lessons}"></i><i class="src2" style="flex:${r.stalls}"></i><i class="src3" style="flex:${r.leases}"></i></div></td></tr>`).join('')}</tbody></table></div>
+  ${kinds.length?`<h3 class="bh">Riding lessons in ${esc(mName(M))}</h3><table class="stack"><thead><tr><th>Type</th><th>Rider places</th><th>Price</th><th>Billed</th></tr></thead><tbody>${kinds.map(x=>`<tr><td>${esc(x.k)}</td><td>${x.n}</td><td>${money(priceOf(x.k))}</td><td>${money(x.amt)}</td></tr>`).join('')}</tbody></table>`:''}</div>
+  <div class="sec"><h2>Accounts owing</h2>${owing.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>For</th><th>Balance</th><th></th></tr></thead><tbody>${owing.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${a.items.filter(i=>i.owed>0).map(i=>`${esc(i.label)} ${money(i.owed)}`).join('<br>')}</td><td><b style="color:var(--acc)">${money(a.bal)}</b></td><td><button class="sm pri" data-act="charge" data-id="${esc(a.key)}">Take payment</button> <button class="sm" data-act="stmt" data-id="${esc(a.key)}">Statement</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Nobody owes anything.</p>'}</div>
+  <div class="sec"><h2>Recent payments</h2>${pays.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Payer</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>${pays.map(p=>`<tr class="click" data-act="receipt" data-id="${esc(p.id)}"><td>${esc(dmy(p.date))}</td><td>${esc(p.payer)}</td><td>${esc(payDesc(p))}</td><td>${money(p.amount)}</td><td>${p.status==='paid'?'<span class="tag ok">Paid</span>':`<span class="tag rest">${esc(p.reason||'Declined')}</span>`}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">No payments taken in Billing yet. Stall rent and lease payments recorded on those tabs count in the totals above.</p>${S.lessons.size?'<button data-act="paysample">Add sample lesson payments</button>':''}`}</div>`;
+}
+function openCharge(key){
+  const A=accounts(),list=[...A.values()].sort((a,b)=>(b.bal>0)-(a.bal>0)||a.name.localeCompare(b.name));let a=A.get(key)||list.find(x=>x.bal>0)||list[0];if(!a){toast('Add riders first');return}
+  let method='Card',busy=false;
+  const draw=()=>{const items=a.items.filter(i=>i.owed>0);
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>Take payment</h2><p class="testmode"><b>Test mode.</b> Card 4242 4242 4242 4242, any future expiry, any CVC. 4000 0000 0000 0002 is declined. ACH: routing 110000000, account 000123456789.</p>
+  <label>Payer<select name="acct">${list.map(x=>`<option value="${esc(x.key)}"${x.key===a.key?' selected':''}>${esc(x.name)}${x.bal>0?' · '+money(x.bal)+' owed':''}</option>`).join('')}</select></label>
+  ${items.length?`<fieldset><legend>Pay for</legend>${items.map((i,n)=>`<label class="pline"><input type="checkbox" name="it" value="${n}" checked><span>${esc(i.label)}</span><input type="number" min="0" step="0.01" inputmode="decimal" name="amt${n}" value="${i.owed}" aria-label="Amount for ${esc(i.label)}"></label>`).join('')}</fieldset>`:`<p class="note">${esc(a.name)} owes nothing. You can still take a payment on account.</p><label>Amount ($)<input type="number" name="free" min="1" inputmode="decimal"></label>`}
+  <p><b id="ptot"></b></p>
+  <div class="seg" role="group" aria-label="Payment method">${['Card','ACH','Cash','Check'].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===method}">${m==='ACH'?'Bank (ACH)':m}</button>`).join('')}</div>
+  ${method==='Card'?`<div class="g2"><label>Name on card<input name="cname" autocomplete="off" value="${esc(a.name)}"></label><label>Card number<input name="cnum" autocomplete="off" inputmode="numeric" placeholder="4242 4242 4242 4242"></label><label>Expiry (MM/YY)<input name="cexp" autocomplete="off" placeholder="12/29"></label><label>CVC<input name="ccvc" autocomplete="off" inputmode="numeric" maxlength="4"></label><label>Billing ZIP<input name="czip" autocomplete="off" inputmode="numeric" maxlength="10"></label></div>`
+   :method==='ACH'?`<div class="g2"><label>Account holder<input name="aname" autocomplete="off" value="${esc(a.name)}"></label><label>Account type<select name="atype"><option>Checking</option><option>Savings</option></select></label><label>Routing number<input name="arout" autocomplete="off" inputmode="numeric" maxlength="9" placeholder="110000000"></label><label>Account number<input name="anum" autocomplete="off" inputmode="numeric" placeholder="000123456789"></label></div><label class="pline"><input type="checkbox" name="amand"><span>${esc(a.name)} authorises this one-time debit from their bank account.</span></label>`
+   :`<label>Reference (optional)<input name="ref" placeholder="${method==='Check'?'Check number':'Receipt book number'}"></label>`}
+  <p id="ferr" class="note" style="color:var(--acc)"></p><div class="acts"><button type="button" data-x="cancel">Cancel</button><button class="pri" id="pgo">Charge</button></div>`;tot()};
+  const sel=()=>a.items.filter(i=>i.owed>0).map((i,n)=>({i,n})).filter(({n})=>frm.querySelector(`[name=it][value="${n}"]`)?.checked).map(({i,n})=>({...i,amount:Math.round((+frm.elements['amt'+n].value||0)*100)/100})).filter(x=>x.amount>0);
+  const total=()=>a.items.some(i=>i.owed>0)?sel().reduce((t,x)=>t+x.amount,0):+(frm.elements.free?.value||0);
+  const tot=()=>{const t=total();$('#ptot').textContent=`Total ${money(t)}`;$('#pgo').textContent=method==='Card'?`Charge ${money(t)}`:method==='ACH'?`Debit ${money(t)}`:`Record ${money(t)}`};
+  frm.oninput=e=>{if(e.target.name==='cnum'){const v=e.target.value.replace(/\D/g,'').slice(0,19);e.target.value=v.replace(/(.{4})/g,'$1 ').trim()}tot()};
+  frm.onchange=e=>{if(e.target.name==='acct'){a=A.get(e.target.value);draw()}};
+  frm.onclick=e=>{const m=e.target.closest('[data-m]');if(m){method=m.dataset.m;draw();return}if(e.target.dataset.x==='cancel')dlg.close()};
+  frm.onsubmit=async e=>{e.preventDefault();if(busy)return;const f=frm.elements,err=m=>{$('#ferr').textContent=m},amt=Math.round(total()*100)/100;
+    if(!(amt>0))return err('Choose what to pay for, or enter an amount.');
+    const pay={id:uid(),date:today(),at:new Date().toISOString(),payer:a.name,acct:a.key,amount:amt,method,test:true,allocs:[]};
+    if(method==='Card'){const n=f.cnum.value.replace(/\D/g,''),ex=f.cexp.value.trim().match(/^(\d{1,2})\s*\/\s*(\d{2})$/);
+      if(!luhn(n))return err("That card number isn't valid.");if(!TESTCARD[n])return err('Test mode accepts test card numbers only. Try 4242 4242 4242 4242.');
+      if(!ex||+ex[1]<1||+ex[1]>12)return err('Enter the expiry as MM/YY.');const now=new Date();if(2000+ +ex[2]<now.getFullYear()||(2000+ +ex[2]===now.getFullYear()&&+ex[1]<now.getMonth()+1))return err('That card has expired.');
+      if(!/^\d{3,4}$/.test(f.ccvc.value))return err('Enter the 3 or 4 digit CVC.');
+      pay.brand=TESTCARD[n][1];pay.last4=n.slice(-4);pay.res=TESTCARD[n][0]}
+    else if(method==='ACH'){const r=f.arout.value.trim(),n=f.anum.value.replace(/\D/g,'');
+      if(!aba(r))return err("That routing number isn't valid.");if(r!=='110000000'||!TESTACH[n])return err('Test mode accepts the test bank only: routing 110000000, account 000123456789.');
+      if(!f.amand.checked)return err('Tick the authorisation to debit the account.');pay.acctType=f.atype.value;pay.last4=n.slice(-4);pay.res=TESTACH[n]}
+    else{pay.res='ok';pay.ref=f.ref.value.trim()}
+    busy=true;$('#pgo').disabled=true;$('#pgo').textContent=method==='Card'||method==='ACH'?'Processing…':'Saving…';await new Promise(r=>setTimeout(r,method==='Card'||method==='ACH'?900:150));busy=false;
+    if(pay.res!=='ok'){pay.status='declined';pay.reason={declined:'Card declined',insufficient:'Insufficient funds',closed:'Account closed'}[pay.res];delete pay.res;await put('payments',pay);draw();$('#ferr').textContent=`${pay.reason}. Nothing was charged. Try another card or method.`;return}
+    delete pay.res;pay.status='paid';pay.auth=(method==='Card'?'AUTH-':method==='ACH'?'ACH-':'REC-')+Math.random().toString(36).slice(2,8).toUpperCase();
+    const ch=[],rec={id:uid(),date:pay.date,amount:0,method:method==='ACH'?'Bank transfer':method==='Check'?'Cheque':method,ref:pay.auth};
+    const parts=a.items.some(i=>i.owed>0)?sel():[{type:'lessons',id:a.riderId||a.key,label:'On account',amount:amt}];
+    for(const x of parts){pay.allocs.push({type:x.type,id:x.id,label:x.label,amount:x.amount});
+      if(x.type==='stall'||x.type==='lease'){const c=x.type==='stall'?'rentals':'leases',o=S[c].get(x.id);if(o){const n={...o,payments:[...(o.payments||[]),{...rec,id:uid(),amount:x.amount}]};S[c].set(n.id,n);ch.push([c,n])}}}
+    S.payments.set(pay.id,pay);ch.push(['payments',pay]);render();await writeAll(ch);toast(`${money(amt)} ${method==='Card'||method==='ACH'?'charged':'recorded'} for ${a.name} (test mode)`);openReceipt(pay.id)};
+  draw();if(!dlg.open)dlg.showModal();
+}
+function openReceipt(id){
+  const p=S.payments.get(id);if(!p)return;const P={...PRESETS.generic,...(PROF||{})};
+  frm.innerHTML=`<div class="receipt"><div class="rhead"><div><b>${esc(P.name)}</b><br><span class="note">${esc(P.place||'')}</span></div><div style="text-align:right"><b>${p.status==='paid'?'Receipt':'Declined payment'}</b><br><span class="note">No. ${esc(p.id.slice(-8).toUpperCase())}</span></div></div>
+  ${p.test?'<p class="testmode"><b>Test mode.</b> Simulated payment, nothing was charged.</p>':''}
+  <table><tbody><tr><td>Date</td><td>${esc(dmy(p.date))}</td></tr><tr><td>Received from</td><td>${esc(p.payer)}</td></tr><tr><td>Method</td><td>${esc(payDesc(p))}${p.ref?' · '+esc(p.ref):''}</td></tr>${p.auth?`<tr><td>Reference</td><td>${esc(p.auth)}</td></tr>`:''}</tbody></table>
+  ${(p.allocs||[]).length?`<table><thead><tr><th>For</th><th style="text-align:right">Amount</th></tr></thead><tbody>${p.allocs.map(x=>`<tr><td>${esc(x.label)}</td><td style="text-align:right">${money(x.amount)}</td></tr>`).join('')}</tbody></table>`:''}
+  <p class="rtot">${p.status==='paid'?'Paid':'Not charged'} <b>${money(p.amount)}</b></p><p class="note">Bridlewise · Powered by Cahoot Technologies, Inc.</p></div>
+  <div class="acts"><button type="button" data-x="print">Print</button><button type="button" class="pri" data-x="cancel">Done</button></div>`;
+  frm.oninput=null;frm.onchange=null;frm.onsubmit=e=>e.preventDefault();frm.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')dlg.close();if(x==='print')print()};
+  if(!dlg.open)dlg.showModal();
+}
+function openStatement(key){
+  const a=accounts().get(key);if(!a)return;const P={...PRESETS.generic,...(PROF||{})},M=ym(today());
+  const lc=a.riderId?lessonCharges().filter(c=>c.riderId===a.riderId&&ym(c.date)>=addM(M,-1)).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start)):[];
+  const pays=all('payments').filter(p=>p.acct===a.key&&p.status==='paid'&&ym(p.date)>=addM(M,-1));
+  frm.innerHTML=`<div class="receipt"><div class="rhead"><div><b>${esc(P.name)}</b><br><span class="note">${esc(P.place||'')}</span></div><div style="text-align:right"><b>Statement</b><br><span class="note">${esc(dmy(today()))}</span></div></div>
+  <p><b>${esc(a.name)}</b></p>
+  ${lc.length?`<table><thead><tr><th>Lesson</th><th style="text-align:right">Charge</th></tr></thead><tbody>${lc.map(c=>`<tr><td>${esc(dmy(c.date))} ${esc(c.start)} · ${esc(c.kind)}</td><td style="text-align:right">${money(c.amount)}</td></tr>`).join('')}</tbody></table><p class="note">Lessons from ${esc(mName(addM(M,-1)))} to date.</p>`:''}
+  <table><thead><tr><th>Account</th><th style="text-align:right">Balance</th></tr></thead><tbody>${a.items.map(i=>`<tr><td>${esc(i.label)}</td><td style="text-align:right">${money(Math.max(0,i.owed))}</td></tr>`).join('')}</tbody></table>
+  ${pays.length?`<table><thead><tr><th>Payments received</th><th style="text-align:right">Amount</th></tr></thead><tbody>${pays.map(p=>`<tr><td>${esc(dmy(p.date))} · ${esc(payDesc(p))}</td><td style="text-align:right">${money(p.amount)}</td></tr>`).join('')}</tbody></table>`:''}
+  <p class="rtot">Balance due <b>${money(a.bal)}</b></p><p class="note">Bridlewise · Powered by Cahoot Technologies, Inc.</p></div>
+  <div class="acts"><button type="button" data-x="print">Print</button>${a.bal>0?'<button type="button" data-x="pay">Take payment</button>':''}<button type="button" class="pri" data-x="cancel">Done</button></div>`;
+  frm.oninput=null;frm.onchange=null;frm.onsubmit=e=>e.preventDefault();frm.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')dlg.close();if(x==='print')print();if(x==='pay')openCharge(key)};
+  if(!dlg.open)dlg.showModal();
+}
+function openPrices(){
+  const pr=prices();
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>Lesson prices</h2><p class="note" style="margin:-8px 0 0">Price per rider for each type of lesson. Lessons are billed once their date has passed. New prices apply to lessons from today; lessons already taught keep the price they were billed at.</p><div class="g2">${LKINDS.map(k=>`<label>${esc(k)} ($)<input type="number" min="0" inputmode="decimal" name="${esc(k)}" value="${esc(pr[k]??'')}"></label>`).join('')}</div><div class="acts"><button type="button" data-x="cancel">Cancel</button><button class="pri">Save prices</button></div>`;
+  frm.oninput=null;frm.onchange=null;frm.onclick=e=>{if(e.target.dataset.x==='cancel')dlg.close()};
+  frm.onsubmit=async e=>{e.preventDefault();const np={};LKINDS.forEach(k=>{const v=frm.elements[k].value;np[k]=v===''?0:+v});
+    const T=today(),fix=all('lessons').filter(l=>l.date<=T&&(l.price==null||l.price==='')&&priceOf(l.kind)!==np[l.kind]).map(l=>{const n={...l,price:priceOf(l.kind)};S.lessons.set(n.id,n);return['lessons',n]});if(fix.length)await writeAll(fix);const base=S.settings.get('farm')||{...PRESETS.generic,levels:LV.slice(),board:PRESETS.generic.board.map(b=>b.slice())};dlg.close();await save('settings',{...base,prices:np},'Lesson prices saved')};
+  if(!dlg.open)dlg.showModal();
+}
+function samplePayments(){
+  const rnd=seeded('pays'),T=today(),out=[],by={};
+  lessonCharges().forEach(c=>{(by[c.riderId]=by[c.riderId]||[]).push(c)});
+  Object.entries(by).forEach(([rid,cs],i)=>{if(rnd()<.22)return;const R=S.riders.get(rid);if(!R)return;
+    const amt=cs.reduce((t,c)=>t+c.amount,0),last=cs.map(c=>c.date).sort().pop(),m=rnd(),method=m<.55?'Card':m<.8?'ACH':m<.92?'Cash':'Check';
+    const p={id:'py'+(i+1),date:last>T?T:last,at:last+'T18:00:00',payer:R.name,acct:'r:'+rid,amount:amt,method,test:true,status:'paid',auth:(method==='Card'?'AUTH-':method==='ACH'?'ACH-':'REC-')+(100000+i*7919).toString(36).toUpperCase(),allocs:[{type:'lessons',id:rid,label:'Riding lessons',amount:amt}],sample:true};
+    if(method==='Card'){p.brand=rnd()<.7?'Visa':'Mastercard';p.last4=p.brand==='Visa'?'4242':'4444'}else if(method==='ACH'){p.acctType='Checking';p.last4='6789'}
+    out.push(p)});
+  const d=out.find(p=>p.method==='Card');if(d)out.push({id:'pyd1',date:d.date,at:d.date+'T17:55:00',payer:d.payer,acct:d.acct,amount:d.amount,method:'Card',brand:'Visa',last4:'0002',test:true,status:'declined',reason:'Card declined',allocs:[],sample:true});
+  return out.map(p=>['payments',p]);
+}
+async function loadPaySample(){const recs=samplePayments();recs.forEach(([c,o])=>S[c].set(o.id,o));render();const f=await writeAll(recs);toast(f?`Payments added, but ${f} didn't save.`:`Added ${recs.length} sample lesson payments.`)}
 /* ---------- leasing ---------- */
 const LKIND={full:'Full lease',half:'Half lease',part:'Part lease'};
 const DAYN=['Sun','Mon','Tues','Wednes','Thurs','Fri','Satur'],DAY3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -809,6 +952,11 @@ document.addEventListener('click',async e=>{
   else if(act==='lease')openLease(id);
   else if(act==='newlease')openLease(null,id?{horseId:id}:{});
   else if(act==='lpay')openPay(id,'leases');
+  else if(act==='charge')openCharge(id);
+  else if(act==='receipt')openReceipt(id);
+  else if(act==='stmt')openStatement(id);
+  else if(act==='prices')openPrices();
+  else if(act==='paysample'){a.disabled=true;await loadPaySample()}
   else if(act==='leasesample'){a.disabled=true;await loadLeaseSample()}
   else if(act==='rent')openRental(null,{});
   else if(act==='stallsample'){a.disabled=true;await loadStallSample()}
@@ -928,6 +1076,7 @@ function buildSample(){
   sampleStalls().forEach(([c,o])=>S[c].set(o.id,o));
   sampleLeases().forEach(([c,o])=>S[c].set(o.id,o));
   genLessons(-6,13,false);
+  samplePayments().forEach(([c,o])=>S[c].set(o.id,o));
   // Two deliberate conflicts today, to show the checks working
   const demo=(start,arenaId,trainerId,level,kind,riderId,horseId,title)=>({id:uid(),date:T,start,minutes:45,arenaId,trainerId,level,kind,title,notes:'Deliberate conflict for the demo',pairs:[{riderId,horseId}],sample:true});
   const busy=new Set(all('lessons').filter(l=>l.date===T).flatMap(l=>l.pairs.map(p=>p.riderId)));
