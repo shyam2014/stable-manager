@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Canterly</title>
+<title>Bridlewise</title>
 <meta name="claude:search" content="An equestrian farm management app for scheduling riding lessons across arenas, tracking each horse's daily workload against limits set by type (pony, horse, senior, young), and keeping medication and treatment records. An admin tab switches between admin and trainer views, regenerates two weeks of lessons, backs up and restores data. Trainers book a class in three taps on a phone or tablet. Staff book lessons on an hour-by-arena board where several trainers can share an arena up to its rider limit or phone list, a full-screen display mode shows today's lessons and horses to tack up on barn monitors, and the app flags double bookings, rider weight limits, level mismatches and horses on rest. Like a riding school or barn management system.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -159,10 +159,10 @@ header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;marg
 .foot{color:var(--mut);font-size:13px;padding-top:8px;padding-bottom:28px;border-top:1px solid var(--line);margin-top:12px}body.disp .foot{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-<header class="band"><div class="wrap top"><div><h1>Canterly</h1><p id="status"></p><p id="who"></p></div>
+<header class="band"><div class="wrap top"><div><h1>Bridlewise</h1><p id="status"></p><p id="who"></p></div>
 <nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#admin">Admin</a></nav></div></header>
-<p id="demo" class="demo" hidden></p><main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Canterly from its web address in Safari instead.</p></div></div></main>
-<footer class="wrap foot">Canterly by Cahoot Technologies, Inc. · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.</footer>
+<p id="demo" class="demo" hidden></p><main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
+<footer class="wrap foot">Bridlewise by Cahoot Technologies, Inc. · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.</footer>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
 <button id="fab" class="pri" data-act="quick" aria-label="Book a class">+ Book</button>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" class="sm">Undo</button></div>
@@ -381,16 +381,16 @@ function vHealth(){
 let LIVERY={},LIVN={};
 /* ---------- farm profile: everything farm-specific lives here ---------- */
 const PRESETS={
- generic:{id:'farm',preset:'generic',name:'Canterly',place:'',note:'',accent:'',term:'Livery',levels:LV0.slice(),board:[['Full livery',850,'fed, mucked out, turned out and rugged daily'],['Part livery',575,'stall, feed and turnout; owner does the rest'],['DIY',350,'stall and grazing only; owner does all care'],['Retirement',650,'full care, field-kept, no work']]},
+ generic:{id:'farm',preset:'generic',name:'Bridlewise',place:'',note:'',accent:'',term:'Livery',levels:LV0.slice(),board:[['Full livery',850,'fed, mucked out, turned out and rugged daily'],['Part livery',575,'stall, feed and turnout; owner does the rest'],['DIY',350,'stall and grazing only; owner does all care'],['Retirement',650,'full care, field-kept, no work']]},
  windsor:{id:'farm',preset:'windsor',name:'Windsor Stables',place:'Georgia · hunter/jumper show barn',note:'Proposal demo. All names, horses, prices and schedules are sample data, not Windsor Stables records.',accent:'#b8143f',term:'Board',levels:['Walk-trot','Cross-rails','Short stirrup','Hunters','Jumpers'],board:[['Full board',1100,'stall, feed, hay, daily turnout and blanketing'],['Full board + training',1850,'full board plus training rides and a weekly lesson'],['Show care',2400,'full board, training, grooming and show-day care'],['Pasture board',550,'field-kept with run-in shelter, feed and hay']]}
 };
 let PROF=null;
 function applyProf(pf){
-  const P={...PRESETS.generic,...(pf||{})};if(P.name==='Stable '+'manager')P.name='Canterly';PROF=pf||PRESETS.generic;
+  const P={...PRESETS.generic,...(pf||{})};if(P.name==='Stable '+'manager'||P.name==='Canter'+'ly')P.name='Bridlewise';PROF=pf||PRESETS.generic;
   if((P.levels||[]).length===5)LV.splice(0,5,...P.levels);
   LIVERY=Object.fromEntries(P.board.map(b=>[b[0],+b[1]||0]));LIVN=Object.fromEntries(P.board.map(b=>[b[0],b[2]||'']));
   const h=document.querySelector('header h1');if(h)h.innerHTML=esc(P.name)+(P.place?`<small>${esc(P.place)}</small>`:'');
-  document.title=P.name==='Canterly'?'Canterly':P.name+' · Canterly';
+  document.title=P.name==='Bridlewise'?'Bridlewise':P.name+' · Bridlewise';
   const r=document.documentElement.style;if(P.accent)r.setProperty('--acc',P.accent);else r.removeProperty('--acc');
   const dm=$('#demo');if(dm){dm.textContent=P.note||'';dm.hidden=!P.note}
 }
@@ -859,7 +859,7 @@ function openRestore(){
   frm.oninput=null;frm.onclick=e=>{if(e.target.dataset.x==='cancel')dlg.close()};
   frm.onsubmit=async e=>{e.preventDefault();let o;
     try{o=JSON.parse($('#rt').value)}catch(err){$('#ferr').textContent="That isn't a valid backup. Paste the whole backup text, or choose the backup file.";return}
-    const d=o&&o.data;if(!d||!XCOLS.some(c=>Array.isArray(d[c]))){$('#ferr').textContent="That isn't a Canterly backup.";return}
+    const d=o&&o.data;if(!d||!XCOLS.some(c=>Array.isArray(d[c]))){$('#ferr').textContent="That isn't a Bridlewise backup.";return}
     const recs=XCOLS.flatMap(c=>(Array.isArray(d[c])?d[c]:[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[\w-]{1,64}$/.test(x.id)).map(x=>[c,x]));
     const b=$('#rbtn');if(!b.dataset.armed){b.dataset.armed='1';b.textContent=`Tap again: replace everything with ${recs.length} records`;return}
     dlg.close();await wipe();recs.forEach(([c,x])=>S[c].set(x.id,x));render();
