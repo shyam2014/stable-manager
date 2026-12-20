@@ -157,6 +157,7 @@ body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!importan
 @media(max-width:600px){.barn{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.stall{min-height:88px}}
 .demo{margin:0;padding:8px 16px;text-align:center;font-size:14px;font-weight:600;background:var(--sand);color:var(--ink);border-bottom:1px solid var(--line)}body.disp .demo{display:none}
 .brand{display:flex;gap:14px;align-items:flex-start}.logo{width:38px;height:48px;flex:none;margin-top:2px}@media(max-width:600px){.logo{width:30px;height:38px}}
+.punch .farm{color:#fff;font-weight:700;font-size:17px}
 .punch{margin:2px 0 0;font:500 16px Barlow,sans-serif;letter-spacing:.02em;color:#e6d3bd}#status:empty{display:none}
 header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;margin-top:2px}
 .pkg{display:grid;grid-template-columns:minmax(0,1.3fr) 100px minmax(0,2fr);gap:8px}@media(max-width:600px){.pkg{grid-template-columns:minmax(0,1fr) 90px}.pkg input:last-child{grid-column:1/-1}}
@@ -335,7 +336,7 @@ function vDisplay(){
   const cols=all('arenas').sort(byName).map(a=>{const m=up.filter(l=>l.arenaId===a.id);const rn=peakRiders(ls.filter(l=>l.arenaId===a.id),now,now+1);return `<div><h2>${esc(a.name)}${rn?` <span class="dmuted" style="font-size:.6em">${rn}/${cap(a)} riding now</span>`:''}</h2>${m.length?m.slice(0,5).map(card).join('')+(m.length>5?`<p class="dmuted">+${m.length-5} more later</p>`:''):'<p class="dmuted">Free for the rest of the day</p>'}</div>`}).join('');
   const tk=ls.filter(l=>toMin(l.start)>now&&toMin(l.start)<=now+60).flatMap(l=>(l.pairs||[]).filter(p=>p.horseId).map(p=>`<div class="tk"><b>${esc(nm('horses',p.horseId))}</b> <span class="dmuted">for ${l.start}</span><br>${esc(nm('riders',p.riderId)||'Staff')} · ${esc(nm('arenas',l.arenaId))}</div>`));
   const hs=all('horses').sort(byName),off=hs.filter(h=>h.active===false||restrictionOf(h.id,d)==='rest'),light=hs.filter(h=>h.active!==false&&restrictionOf(h.id,d)==='light');
-  return `<div class="dtop"><div><h1>Today's lessons</h1><div class="dmuted" style="font-size:clamp(16px,1.4vw,30px)">${esc(nice(d))}</div></div><div class="clock">${esc(n.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}</div></div>
+  return `<div class="dtop"><div><h1>Today's lessons</h1><div class="dmuted" style="font-size:clamp(16px,1.4vw,30px)">${PROF&&PROF.name&&PROF.name!=='Bridlewise'?esc(PROF.name)+' · ':''}${esc(nice(d))}</div></div><div class="clock">${esc(n.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}</div></div>
   <div class="dgrid"><div class="dars">${cols||'<p>No arenas set up yet.</p>'}</div><aside class="dside"><h2>Tack up next</h2>${tk.join('')||'<p class="dmuted">Nothing starting in the next hour</p>'}${off.length?`<h2 style="margin-top:3vh">Not working today</h2><div class="tk">${off.map(h=>esc(h.name)).join(', ')}</div>`:''}${light.length?`<h2 style="margin-top:3vh">Light work only</h2><div class="tk">${light.map(h=>esc(h.name)).join(', ')}</div>`:''}</aside></div><p class="dpow">Bridlewise · Powered by Cahoot Technologies, Inc.</p>`;
 }
 function loadPanel(d){
@@ -393,7 +394,7 @@ function applyProf(pf){
   const P={...PRESETS.generic,...(pf||{})};if(P.name==='Stable '+'manager'||P.name==='Canter'+'ly')P.name='Bridlewise';PROF=pf||PRESETS.generic;
   if((P.levels||[]).length===5)LV.splice(0,5,...P.levels);
   LIVERY=Object.fromEntries(P.board.map(b=>[b[0],+b[1]||0]));LIVN=Object.fromEntries(P.board.map(b=>[b[0],b[2]||'']));
-  const h=document.querySelector('header h1');if(h)h.innerHTML=esc(P.name)+(P.place?`<small>${esc(P.place)}</small>`:'');
+  const own=P.name&&P.name!=='Bridlewise';const pl=document.querySelector('.punch');if(pl)pl.innerHTML=own?`<b class="farm">${esc(P.name)}</b>${P.place?` · ${esc(P.place)}`:''}`:'Run your barn on a light rein.';
   document.title=P.name==='Bridlewise'?'Bridlewise':P.name+' · Bridlewise';
   const r=document.documentElement.style;if(P.accent)r.setProperty('--acc',P.accent);else r.removeProperty('--acc');
   const dm=$('#demo');if(dm){dm.textContent=P.note||'';dm.hidden=!P.note}
