@@ -124,7 +124,7 @@ body.disp #tools button{background:#21170f;color:#fff;border-color:#fff6}
 .dmuted{color:#bba895}
 @media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 #who{margin:6px 0 0;color:#f6ede2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#who:empty{display:none}#who button{background:transparent;color:#fff;border-color:#fff8;min-height:36px;font-size:14px}
-body.trainer nav a[href="#admin"],body.trainer nav a[href="#stalls"],body.trainer nav a[href="#leasing"],body.trainer nav a[href="#billing"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
+body.trainer nav a[href="#admin"],body.trainer nav a[href="#stalls"],body.trainer nav a[href="#leasing"],body.trainer nav a[href="#billing"],body.trainer nav a[href="#shows"],body.trainer [data-act=new]:not([data-c=riders]){display:none}
 .chip.other{opacity:.38}.chip.mine{box-shadow:0 0 0 3px var(--ink)}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .qs h3{font-size:17px;margin:0 0 8px}
@@ -155,7 +155,7 @@ body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!importan
 .stall.maint{background:repeating-linear-gradient(45deg,var(--sand) 0 8px,var(--card) 8px 16px);color:var(--mut)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.lgrid .card{display:grid;gap:4px;align-content:start}
 .testmode{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff4d6;color:#5a3d00;font-size:14px;border:1px solid #f0d58a}
-.rbar .src1,.lg.src1::before{background:var(--band);border-color:var(--band)}.rbar .src2,.lg.src2::before{background:#b07a4f;border-color:#b07a4f}.rbar .src3,.lg.src3::before{background:var(--acc);border-color:var(--acc)}.tag.ok{background:var(--ok);color:#fff}
+.rbar .src1,.lg.src1::before{background:var(--band);border-color:var(--band)}.rbar .src2,.lg.src2::before{background:#b07a4f;border-color:#b07a4f}.rbar .src3,.lg.src3::before{background:var(--acc);border-color:var(--acc)}.rbar .src4,.lg.src4::before{background:#2f6f8f;border-color:#2f6f8f}.perr{color:var(--acc);font-weight:600}table.cost{width:100%;margin:6px 0}table.cost td{padding:4px 2px;border-bottom:1px solid var(--line)}table.cost td:last-child{text-align:right}.tag.ok{background:var(--ok);color:#fff}
 .barc{}@media(max-width:600px){.barc{display:none!important}}
 .rbar{display:flex;height:14px;border-radius:7px;overflow:hidden;min-width:4px}.rbar i{display:block}.barc{width:22%}
 .pline{display:flex!important;align-items:center;gap:10px}.pline span{flex:1}.pline input[type=number]{width:120px}
@@ -174,7 +174,7 @@ header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;marg
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="band"><div class="platform"><div class="wrap pbar"><span class="pbrand"><svg viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#2a190f" stroke="#e8334f" stroke-width="6"/></svg><b>Bridlewise</b><span class="ptag">Run your barn on a light rein.</span></span><span id="pfarm" class="ptag"></span></div></div><div class="wrap top"><div class="brand"><svg class="logo" viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#3b2416" stroke="#e8334f" stroke-width="6"/></svg><div><h1>Bridlewise</h1><p class="punch">Run your barn on a light rein.</p><p id="status"></p><p id="who"></p></div></div>
-<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#leasing">Leasing</a><a href="#billing">Billing</a><a href="#admin">Admin</a></nav></div></header>
+<nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#leasing">Leasing</a><a href="#shows">Shows</a><a href="#billing">Billing</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
 <footer class="wrap foot">Powered by <a href="https://cahoottechnologies.com" target="_blank" rel="noopener">Cahoot Technologies, Inc.</a> · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.<span id="store"></span><p id="demo" class="demo" hidden></p></footer>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
@@ -187,7 +187,7 @@ const TYPES=['Pony','Horse','Senior','Young'];
 const TDEF={Pony:{maxLessons:3,maxMinutes:120,maxRiderKg:55},Horse:{maxLessons:4,maxMinutes:180,maxRiderKg:100},Senior:{maxLessons:2,maxMinutes:60,maxRiderKg:85},Young:{maxLessons:2,maxMinutes:60,maxRiderKg:85}};
 const FREQ=['Once daily','Twice daily','Three times daily','Every other day','Weekly','Single dose','As needed'];
 const RESTR=[['none','Normal work'],['light','Light work only'],['rest','Box rest, no work']];
-const COLS=['horses','riders','trainers','arenas','lessons','meds','stalls','rentals','leases','payments'];
+const COLS=['horses','riders','trainers','arenas','lessons','meds','stalls','rentals','leases','payments','shows','entries'];
 const XCOLS=[...COLS,'settings'];
 const S={};XCOLS.forEach(c=>S[c]=new Map());
 const $=s=>document.querySelector(s);
@@ -252,6 +252,7 @@ function issues(L){
   if(T){others.filter(o=>o.trainerId===T.id).forEach(o=>E(`${T.name} is teaching another lesson at ${o.start}`));if(T.levels&&!T.levels.includes(L.level))W(`${T.name} isn't listed to teach ${L.level}`)}
   pairs.forEach(p=>{
     const R=S.riders.get(p.riderId),H=S.horses.get(p.horseId);
+    if(R)showsOn('riderId',R.id,L.date).forEach(sh=>E(`${R.name} is at ${sh.name} that day`));
     if(R){others.filter(o=>(o.pairs||[]).some(q=>q.riderId===R.id)).forEach(o=>E(`${R.name} is in another lesson at ${o.start}`));
       if(pairs.filter(q=>q.riderId===R.id).length>1)E(`${R.name} is listed twice`);
       const ri=LV.indexOf(R.level);if(li-ri>=2)W(`${R.name} (${R.level}) is two or more levels below this ${L.level} lesson`);else if(li>ri)W(`${R.name} (${R.level}) is riding a level up`)}
@@ -266,6 +267,7 @@ function issues(L){
     if(H.maxLessons&&d.n>+H.maxLessons)E(`${H.name} would work ${d.n} sessions this day (limit ${H.maxLessons})`);
     if(H.maxMinutes&&d.min>+H.maxMinutes)E(`${H.name} would work ${d.min} min this day (limit ${H.maxMinutes})`);
     d.ls.filter(o=>o.id!==L.id).forEach(o=>{const gap=Math.max(toMin(L.start)-toMin(endOf(o)),toMin(o.start)-toMin(endOf(L)));if(gap>=0&&gap<15)W(`${H.name} gets no rest break next to the ${o.start} session`)});
+    showsOn('horseId',H.id,L.date).forEach(sh=>E(`${H.name} is away at ${sh.name} that day`));
     const dw=pd(L.date).getDay();leaseOn(H.id,L.date).forEach(ls=>{if(R&&R.id===ls.riderId)return;const who=lessee(ls);
       if(ls.kind==='full')E(`${H.name} is on full lease to ${who}`);else if((ls.days||[]).includes(dw))W(`${H.name} is ${who}'s on ${DAYN[dw]}days (${LKIND[ls.kind].toLowerCase()})`)});
     activeMeds(H.id,L.date).forEach(m=>{if(m.restriction==='rest')E(`${H.name} is on box rest (${m.drug})`);else if(m.restriction==='light'){if(li>1)W(`${H.name} is on light work only (${m.drug})`);if(d.min>45)W(`${H.name} is on light work and would do ${d.min} min this day`)}});
@@ -276,10 +278,10 @@ const errCount=l=>issues(l).filter(i=>i[0]==='err').length;
 const loadCls=p=>p>1?'over':p>=.75?'near':'ok';
 
 /* ---------- routing & tools ---------- */
-const VIEWS=['schedule','horses','people','arenas','health','stalls','leasing','billing','admin','display'];
+const VIEWS=['schedule','horses','people','arenas','health','stalls','leasing','shows','billing','admin','display'];
 const lay=()=>st.layout||(innerWidth<700?'list':'board');
 function route(){
-  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&['admin','stalls','leasing','billing'].includes(st.view))st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
+  const v=location.hash.slice(1);st.view=VIEWS.includes(v)?v:'schedule';if(me()&&['admin','stalls','leasing','billing','shows'].includes(st.view))st.view='schedule';document.body.classList.toggle('trainer',!!me());document.body.dataset.view=st.view;document.body.classList.toggle('disp',st.view==='display');
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+st.view));
   const T={
     schedule:`<button data-act="day" data-n="-1" aria-label="Previous day">‹</button><input type="date" id="dpick" aria-label="Date"><button data-act="day" data-n="0">Today</button><button data-act="day" data-n="1" aria-label="Next day">›</button><span class="seg"><button data-act="lay" data-v="board">By time</button><button data-act="lay" data-v="list">List</button></span>${me()?'<span class="seg"><button data-act="scope" data-v="mine">My lessons</button><button data-act="scope" data-v="all">Everyone</button></span>':''}<span class="sp"></span><button data-act="copy">Copy day plan</button><a class="btn" href="#display" style="border-color:var(--line)">Display mode</a><button class="pri" data-act="quick">Book a class</button>`,
@@ -289,6 +291,7 @@ function route(){
     admin:``,
     stalls:`<input type="search" id="q" placeholder="Search stall, owner or horse" aria-label="Search stalls"><select id="sbarn" aria-label="Barn"></select><select id="sstat" aria-label="Status"><option value="">All stalls</option><option value="free">Available</option><option value="let">Let</option><option value="res">Reserved</option><option value="maint">Maintenance</option></select><span class="sp"></span><button data-act="rent">Rent a stall</button><button class="pri" data-act="new" data-c="stalls">Add stall</button>`,
     leasing:`<input type="search" id="q" placeholder="Search horse or lessee" aria-label="Search leases"><span class="sp"></span><button class="pri" data-act="newlease">New lease</button>`,
+    shows:`<input type="search" id="q" placeholder="Search show, rider or horse" aria-label="Search shows"><span class="sp"></span><button data-act="newentry">Add entry</button><button class="pri" data-act="new" data-c="shows">Add show</button>`,
     billing:`<input type="search" id="q" placeholder="Search name" aria-label="Search accounts"><span class="sp"></span><button data-act="prices">Lesson prices</button><button class="pri" data-act="charge">Take payment</button>`,
     arenas:`<span class="sp"></span><button class="pri" data-act="new" data-c="arenas">Add arena</button>`,
     health:`<input type="date" id="dpick" aria-label="Date"><select id="hfilter" aria-label="Horse"></select><span class="sp"></span><button class="pri" data-act="new" data-c="meds">Add medication</button>`}[st.view];
@@ -312,12 +315,12 @@ function render(){
   const sb=$('#sbarn');if(sb&&document.activeElement!==sb){sb.innerHTML='<option value="">All barns</option>'+[...new Set(all('stalls').map(x=>x.barn).filter(Boolean))].sort().map(b=>`<option>${esc(b)}</option>`).join('');sb.value=st.barn}
   document.querySelectorAll('[data-act=lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lay()));
   document.querySelectorAll('[data-act=scope]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.scope));
-  document.body.classList.toggle('trainer',!!me());if(me()&&['admin','stalls','leasing','billing'].includes(st.view)){location.hash='schedule';return}
+  document.body.classList.toggle('trainer',!!me());if(me()&&['admin','stalls','leasing','billing','shows'].includes(st.view)){location.hash='schedule';return}
   const T=me();$('#who').innerHTML=T?`<span>Trainer view: <b>${esc(T.name)}</b></span><button data-act="as" data-id="">Switch to admin</button>`:'';
   const v=$('#view');
   if(st.view==='display'){v.innerHTML=vDisplay();return}
   if(st.view!=='admin'&&st.view!=='stalls'&&mode!=='loading'&&fresh&&!S.horses.size&&!S.arenas.size&&!S.lessons.size){v.innerHTML=emptyFarm();return}
-  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,stalls:vStalls,leasing:vLeasing,billing:vBilling,admin:vAdmin}[st.view]();
+  v.innerHTML={schedule:vSchedule,horses:vHorses,people:vPeople,arenas:vArenas,health:vHealth,stalls:vStalls,leasing:vLeasing,shows:vShows,billing:vBilling,admin:vAdmin}[st.view]();
 }
 function emptyFarm(){return `<div class="empty"><h2>Set up your farm</h2><p>Add your arenas, horses, riders and trainers, then book lessons on the day board. Or load a sample farm to try it out, and delete it later.</p><button class="pri" data-act="sample">Load sample farm</button> <button data-act="new" data-c="arenas">Add an arena</button> <button data-act="new" data-c="horses">Add a horse</button></div>`}
 
@@ -513,6 +516,113 @@ function openPay(rid,c='rentals'){
     dlg.close();save(c,n,`${money(a)} from ${L?lessee(r):r.owner} recorded${left>0?`, ${money(left)} still owed`:', paid up'}`)};
   if(!dlg.open)dlg.showModal();
 }
+/* ---------- shows ---------- */
+const SHOWRT=[['Local','Local or schooling show'],['C','Rated C'],['B','Rated B'],['A','Rated A'],['IEA','IEA meet']];
+const PLACES=['','Champion','Reserve champion','1st','2nd','3rd','4th','5th','6th','7th','8th','Placed','No placing','Scratched'];
+const showDates=sh=>{const out=[];if(!sh||!sh.start)return out;for(let d=sh.start;d<=(sh.end||sh.start)&&out.length<14;d=addD(d,1))out.push(d);return out};
+const showsOn=(k,id,d)=>{const ids=new Set(all('entries').filter(e=>e[k]===id&&e.place!=='Scratched').map(e=>e.showId));return all('shows').filter(sh=>ids.has(sh.id)&&sh.start<=d&&(sh.end||sh.start)>=d)};
+const addYr=(s,n)=>{const d=pd(s);d.setFullYear(d.getFullYear()+n);return ymd(d)},addMo=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return ymd(d)};
+const shName=sh=>sh?sh.name:'Removed show';
+function entryCost(e){
+  const sh=S.shows.get(e.showId);if(!sh||e.place==='Scratched')return{lines:[],total:0};
+  const days=+e.days||showDates(sh).length||1,share=Math.max(1,all('entries').filter(x=>x.showId===e.showId&&x.horseId===e.horseId&&x.place!=='Scratched').length);
+  const L=[[`Entries: ${+e.classes||0} class${+e.classes===1?'':'es'} × ${money(sh.classFee)}`,(+e.classes||0)*(+sh.classFee||0)],['Office fee',+sh.officeFee||0],[`Show stall${share>1?' (shared)':''}`,(+sh.stallFee||0)/share],[`Hauling${share>1?' (shared)':''}`,(+sh.haul||0)/share],[`Trainer day fee × ${days}`,(+sh.dayFee||0)*days],[e.braid?`Braiding × ${days}`:'',e.braid?(+sh.braidFee||0)*days:0]].filter(x=>x[0]&&x[1]);
+  return{lines:L.map(([a,b])=>[a,Math.round(b*100)/100]),total:Math.round(L.reduce((t,x)=>t+x[1],0)*100)/100};
+}
+function entryIssues(e){
+  const out=[],E=m=>out.push(['err',m]),W=m=>out.push(['warn',m]);
+  const sh=S.shows.get(e.showId),R=S.riders.get(e.riderId),H=S.horses.get(e.horseId);
+  if(!sh)return[['err','Choose a show']];if(!R)E('Choose a rider');if(!H){E('Choose a horse');return out}
+  if(e.place==='Scratched')return out;
+  const end=sh.end||sh.start,rated=['A','B','C'].includes(sh.rating),dates=showDates(sh);
+  if(H.active===false)E(`${H.name} is marked out of work`);
+  if(!H.coggins)E(`${H.name} has no Coggins test on file`);else if(addYr(H.coggins,1)<end)E(`${H.name}'s Coggins (${dmy(H.coggins)}) runs out before the show ends`);
+  const V=rated?E:W;if(!H.vaccines)V(`${H.name} has no flu/rhino vaccine on file`);else if(addMo(H.vaccines,6)<sh.start)V(`${H.name}'s flu/rhino vaccine (${dmy(H.vaccines)}) is over 6 months old by the show`);
+  if(sh.outOfState&&(!H.healthCert||H.healthCert>sh.start||addD(H.healthCert,30)<sh.start))W(`${H.name} needs a health certificate dated within 30 days of the show`);
+  if(R){const li=LV.indexOf(e.division),ri=LV.indexOf(R.level);if(li-ri>=2)E(`${R.name} (${R.level}) is entered two levels up in ${e.division}`);else if(li>ri)W(`${R.name} (${R.level}) is showing a level up in ${e.division}`);
+    if(R.weightKg&&H.maxRiderKg&&+R.weightKg>+H.maxRiderKg)E(`${R.name} (${R.weightKg} kg) is over ${H.name}'s ${H.maxRiderKg} kg rider limit`)}
+  if(H.levels&&!H.levels.includes(e.division))W(`${H.name} isn't marked suitable for ${e.division}`);
+  dates.forEach(d=>{leaseOn(H.id,d).forEach(ls=>{if(R&&ls.riderId===R.id)return;if(ls.kind==='full')E(`${H.name} is on full lease to ${lessee(ls)}`);else if((ls.days||[]).includes(pd(d).getDay()))W(`${H.name} is ${lessee(ls)}'s on ${DAYN[pd(d).getDay()]}days (${LKIND[ls.kind].toLowerCase()})`)});
+    activeMeds(H.id,d).forEach(m=>{if(m.restriction==='rest')E(`${H.name} is on box rest on ${dmy(d)} (${m.drug})`);else if(m.restriction==='light')W(`${H.name} is on light work only on ${dmy(d)} (${m.drug})`)})});
+  const same=all('entries').filter(x=>x.showId===e.showId&&x.horseId===H.id&&x.id!==e.id&&x.place!=='Scratched'),cls=same.reduce((t,x)=>t+(+x.classes||0),+e.classes||0),pd_=cls/Math.max(1,dates.length);
+  if(H.maxLessons&&pd_>+H.maxLessons)W(`${H.name} would do about ${Math.round(pd_*10)/10} classes a day at this show (daily limit ${H.maxLessons})`);
+  if(same.some(x=>x.riderId===e.riderId&&x.division===e.division))E(`${R?.name||'This rider'} is already entered on ${H.name} in ${e.division}`);
+  all('entries').filter(x=>x.id!==e.id&&x.horseId===H.id&&x.showId!==e.showId&&x.place!=='Scratched').map(x=>S.shows.get(x.showId)).filter(o=>o&&o.start<=end&&(o.end||o.start)>=sh.start).forEach(o=>E(`${H.name} is entered at ${o.name} on the same days`));
+  if(sh.closes&&(e.created||today())>sh.closes&&sh.start>=today())W(`Entries closed ${dmy(sh.closes)}: expect a late fee`);
+  const seen=new Set();return out.filter(([,m])=>!seen.has(m)&&seen.add(m));
+}
+const issBadge=is=>{const n=is.filter(i=>i[0]==='err').length,w=is.length-n;return n?`<span class="tag rest">${n} problem${n>1?'s':''}</span>`:w?`<span class="tag light">${w} to check</span>`:'<span class="tag ok">Ready</span>'};
+function vShows(){
+  if(st.showId&&S.shows.has(st.showId))return vShow(S.shows.get(st.showId));
+  const d=today(),q=st.q.toLowerCase(),shs=all('shows').sort((a,b)=>a.start.localeCompare(b.start));
+  if(!shs.length)return `<div class="empty"><h2>Shows</h2><p>Plan show days: who rides which horse in which division, entries and closing dates, Coggins and health papers, hauling and fees. Each rider's show bill goes straight into Billing.</p><button class="pri" data-act="showsample">Add sample shows</button> <button data-act="new" data-c="shows">Add a show</button></div>`;
+  const ents=sh=>all('entries').filter(e=>e.showId===sh.id),hit=sh=>!q||[sh.name,sh.venue,...ents(sh).flatMap(e=>[nm('riders',e.riderId),nm('horses',e.horseId)])].join(' ').toLowerCase().includes(q);
+  const up=shs.filter(sh=>(sh.end||sh.start)>=d),past=shs.filter(sh=>(sh.end||sh.start)<d).reverse();
+  const upE=up.flatMap(ents).filter(e=>e.place!=='Scratched'),probs=upE.map(e=>({e,is:entryIssues(e)})),nErr=probs.reduce((t,x)=>t+x.is.filter(i=>i[0]==='err').length,0);
+  const yr=d.slice(0,4),season=all('entries').filter(e=>{const sh=S.shows.get(e.showId);return sh&&(sh.end||sh.start)<=d&&sh.start.slice(0,4)===yr}).reduce((t,e)=>t+entryCost(e).total,0);
+  const papers=probs.flatMap(({e,is})=>is.filter(i=>/Coggins|vaccine|health certificate/.test(i[1])).map(i=>[i,e])),pseen=new Set(),pap=papers.filter(([i])=>!pseen.has(i[1])&&pseen.add(i[1]));
+  const card=sh=>{const es=ents(sh).filter(e=>e.place!=='Scratched'),is=es.flatMap(entryIssues),cl=sh.closes?(sh.closes<d?`Entries closed ${dmy(sh.closes)}`:`Entries close ${dmy(sh.closes)} (${(n=>n+' day'+(n===1?'':'s'))(Math.round((pd(sh.closes)-pd(d))/864e5))})`):'';
+    return `<div class="card"><h3>${esc(sh.name)} <span class="tag">${esc(sh.rating==='Local'||sh.rating==='IEA'?sh.rating:'Rated '+sh.rating)}</span></h3><div class="m">${esc(dmy(sh.start))}${sh.end&&sh.end!==sh.start?' to '+esc(dmy(sh.end)):''}${sh.venue?' · '+esc(sh.venue):''}${sh.outOfState?' · out of state':''}</div>${cl?`<div class="m">${esc(cl)}</div>`:''}<div>${es.length} rider entr${es.length===1?'y':'ies'} · ${new Set(es.map(e=>e.horseId)).size} horses · est. ${money(es.reduce((t,e)=>t+entryCost(e).total,0))} ${es.length?issBadge(is):''}</div><button class="sm" data-act="show" data-id="${esc(sh.id)}" style="justify-self:start">Open show</button></div>`};
+  return `<div class="sec"><h2>Shows</h2><div class="kpis"><div><b>${up.length}</b><span>upcoming show${up.length===1?'':'s'}</span></div><div><b>${new Set(upE.map(e=>e.riderId)).size}</b><span>riders entered</span></div><div><b>${new Set(upE.map(e=>e.horseId)).size}</b><span>horses going</span></div><div class="${nErr?'bad':''}"><b>${nErr}</b><span>problems to fix</span></div><div><b>${money(season)}</b><span>show billing in ${yr}</span></div></div>
+  <p class="note">Bridlewise checks every entry: Coggins, vaccines and health certificates, rider level, horse suitability and weight, leases, medication, and classes a day. Horses and riders at a show can't be booked into lessons at home.</p>
+  ${pap.length?`<h3 class="bh">Paperwork to sort</h3><ul class="note">${pap.map(([i,e])=>`<li class="${i[0]==='err'?'perr':''}">${esc(i[1])} · ${esc(shName(S.shows.get(e.showId)))}</li>`).join('')}</ul>`:''}
+  <h3 class="bh">Coming up</h3>${up.filter(hit).length?`<div class="lgrid">${up.filter(hit).map(card).join('')}</div>`:'<p class="note">No upcoming shows match.</p>'}</div>
+  ${past.length?`<div class="sec"><h2>Past shows</h2><div class="scroll"><table class="stack"><thead><tr><th>Show</th><th>Dates</th><th>Riders</th><th>Ribbons</th><th>Billed</th></tr></thead><tbody>${past.filter(hit).map(sh=>{const es=ents(sh).filter(e=>e.place!=='Scratched'),rb=es.filter(e=>e.place&&!['No placing','Scratched'].includes(e.place));return `<tr class="click" data-act="show" data-id="${esc(sh.id)}"><td><b>${esc(sh.name)}</b><br><span class="note">${esc(sh.venue||'')}</span></td><td>${esc(dmy(sh.start))}</td><td>${es.length}</td><td>${rb.length}${rb.filter(e=>/Champion|1st/.test(e.place)).length?` · ${rb.filter(e=>/Champion|1st/.test(e.place)).length} wins or championships`:''}</td><td>${money(es.reduce((t,e)=>t+entryCost(e).total,0))}</td></tr>`}).join('')}</tbody></table></div></div>`:''}`;
+}
+function vShow(sh){
+  const d=today(),es=all('entries').filter(e=>e.showId===sh.id).sort((a,b)=>LV.indexOf(a.division)-LV.indexOf(b.division)||nm('riders',a.riderId).localeCompare(nm('riders',b.riderId)));
+  const live=es.filter(e=>e.place!=='Scratched'),hs=[...new Set(live.map(e=>e.horseId))].map(id=>nm('horses',id)).sort(),tot=live.reduce((t,e)=>t+entryCost(e).total,0),started=sh.start<=d;
+  return `<div class="sec"><p><button class="sm" data-act="showback">‹ All shows</button></p><h2>${esc(sh.name)} <span class="tag">${esc(sh.rating==='Local'||sh.rating==='IEA'?sh.rating:'Rated '+sh.rating)}</span></h2>
+  <p class="note">${esc(nice(sh.start))}${sh.end&&sh.end!==sh.start?' to '+esc(nice(sh.end)):''}${sh.venue?' · '+esc(sh.venue):''}${sh.closes?` · entries close ${esc(dmy(sh.closes))}`:''}${sh.outOfState?' · out of state: health certificates needed':''}<br>Fees: ${money(sh.classFee)} a class · office ${money(sh.officeFee)} · stall ${money(sh.stallFee)} · hauling ${money(sh.haul)} a horse · trainer ${money(sh.dayFee)} a day${+sh.braidFee?' · braiding '+money(sh.braidFee)+' a day':''}${sh.notes?'<br>'+esc(sh.notes):''}</p>
+  <div class="kpis"><div><b>${live.length}</b><span>entries</span></div><div><b>${hs.length}</b><span>horses to haul</span></div><div><b>${money(tot)}</b><span>${(sh.end||sh.start)<d?'billed to riders':'estimated bills'}</span></div></div>
+  <div class="tools" style="padding:0;margin:10px 0"><button class="pri" data-act="newentry" data-id="${esc(sh.id)}">Add entry</button><button data-act="edit" data-c="shows" data-id="${esc(sh.id)}">Edit show</button><button data-act="copyshow" data-id="${esc(sh.id)}">Copy show plan</button></div>
+  ${es.length?`<div class="scroll"><table class="stack"><thead><tr><th>Rider</th><th>Horse</th><th>Division</th><th>Bill</th><th>Checks</th><th>${started?'Result':'Status'}</th></tr></thead><tbody>${es.map(e=>{const is=entryIssues(e),sc=e.place==='Scratched';return `<tr class="click" data-act="entry" data-id="${esc(e.id)}"${sc?' style="opacity:.55"':''}><td><b>${esc(nm('riders',e.riderId)||'?')}</b><br><span class="note">${esc(S.riders.get(e.riderId)?.level||'')}</span></td><td>${esc(nm('horses',e.horseId)||'?')}</td><td>${esc(e.division)}<br><span class="note">${+e.classes||0} classes${e.braid?' · braided':''}</span></td><td>${money(entryCost(e).total)}</td><td>${sc?'':issBadge(is)}${is.length&&!sc?`<br><span class="note">${esc(is[0][1])}${is.length>1?' …':''}</span>`:''}</td><td>${e.place?(/Champion|1st/.test(e.place)?`<b>${esc(e.place)}</b>`:esc(e.place)):started?'<span class="note">Add result</span>':'<span class="note">Entered</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">No entries yet.</p>'}
+  ${hs.length?`<h3 class="bh">Trailer list</h3><p class="note">${esc(hs.join(', '))}</p>`:''}</div>`;
+}
+function openEntry(id,pre){
+  const sh0=pre&&pre.showId?S.shows.get(pre.showId):null,o=id?S.entries.get(id):{id:uid(),showId:'',riderId:'',horseId:'',division:LV[2],classes:3,days:sh0?showDates(sh0).length:'',braid:false,place:'',notes:'',created:today(),...pre};if(!o)return;
+  const shs=all('shows').filter(x=>(x.end||x.start)>=addD(today(),-60)||x.id===o.showId).sort((a,b)=>a.start.localeCompare(b.start)),rs=all('riders').sort(byName),hs=all('horses').sort(byName);
+  frm.innerHTML=`<h2 tabindex="-1" autofocus>${id?'Show entry':'New show entry'}</h2><div class="g2">
+  <label>Show<select name="showId" required><option value="">Choose a show</option>${shs.map(x=>`<option value="${esc(x.id)}"${x.id===o.showId?' selected':''}>${esc(x.name)} · ${esc(dmy(x.start))}</option>`).join('')}</select></label>
+  <label>Rider<select name="riderId" required><option value="">Choose a rider</option>${rs.map(r=>`<option value="${esc(r.id)}"${r.id===o.riderId?' selected':''}>${esc(r.name)} · ${esc(r.level)}</option>`).join('')}</select></label>
+  <label>Horse<select name="horseId" required><option value="">Choose a horse</option>${hs.map(h=>`<option value="${esc(h.id)}"${h.id===o.horseId?' selected':''}>${esc(h.name)} · ${esc(h.type)}</option>`).join('')}</select></label>
+  <label>Division<select name="division">${LV.map(l=>`<option${l===o.division?' selected':''}>${esc(l)}</option>`).join('')}</select></label>
+  <label>Classes<input name="classes" type="number" min="0" inputmode="numeric" value="${esc(o.classes)}"></label><label>Days showing<input name="days" type="number" min="1" inputmode="numeric" value="${esc(o.days)}"></label>
+  <label>Result<select name="place">${PLACES.map(x=>`<option value="${esc(x)}"${x===(o.place||'')?' selected':''}>${x||'Not yet'}</option>`).join('')}</select></label>
+  <label class="ck"><input type="checkbox" name="braid"${o.braid?' checked':''}>Braiding</label></div>
+  <div id="eiss"></div><div id="ecost"></div><label>Notes<textarea name="notes">${esc(o.notes)}</textarea></label><p id="ferr" class="note" style="color:var(--acc)"></p>
+  <div class="acts">${id?'<button type="button" class="del" data-x="del">Delete entry</button>':''}<button type="button" data-x="cancel">Cancel</button><button class="pri">${id?'Save':'Add entry'}</button></div>`;
+  const f=frm.elements;
+  const cur=()=>({...o,showId:f.showId.value,riderId:f.riderId.value,horseId:f.horseId.value,division:f.division.value,classes:f.classes.value===''?0:+f.classes.value,days:f.days.value===''?'':+f.days.value,braid:f.braid.checked,place:f.place.value,notes:f.notes.value.trim()});
+  const draw=()=>{const e=cur(),is=entryIssues(e),c=entryCost(e);
+    $('#eiss').innerHTML=e.showId&&e.horseId&&e.riderId?`<div class="iss${is.length?'':' clear'}">${is.length?`<b>Bridlewise checks: ${(n=>n?n+' problem'+(n>1?'s':''):is.length+' thing'+(is.length>1?'s':'')+' to check')(is.filter(i=>i[0]==='err').length)}</b><ul>${is.map(([k,m])=>`<li class="${k}">${esc(m)}</li>`).join('')}</ul>`:'Bridlewise checks passed: paperwork, level, leases, medication and workload are fine.'}</div>`:'';
+    $('#ecost').innerHTML=c.lines.length?`<table class="cost"><tbody>${c.lines.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${money(b)}</td></tr>`).join('')}<tr><td><b>Rider's show bill</b></td><td><b>${money(c.total)}</b></td></tr></tbody></table>`:''};
+  frm.oninput=e=>{if(e.target.name==='showId'&&!id){const s2=S.shows.get(f.showId.value);if(s2)f.days.value=showDates(s2).length}if(e.target.name==='riderId'&&!id){const R=S.riders.get(f.riderId.value);if(R)f.division.value=R.level}draw()};frm.onchange=draw;
+  frm.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')dlg.close();if(x==='del'){dlg.close();remove('entries',id,'Entry deleted')}};
+  frm.onsubmit=e=>{e.preventDefault();const n=cur(),err=m=>{$('#ferr').textContent=m};if(!n.showId)return err('Choose a show.');if(!n.riderId)return err('Choose a rider.');if(!n.horseId)return err('Choose a horse.');
+    const is=entryIssues(n).filter(i=>i[0]==='err').length;dlg.close();save('entries',n,id?'Entry saved':`${nm('riders',n.riderId)} entered on ${nm('horses',n.horseId)} in ${n.division}${is?` (${is} problem${is>1?'s':''} to fix)`:''}`)};
+  draw();if(!dlg.open)dlg.showModal();
+}
+function sampleShows(){
+  const T=today(),rnd=seeded('shows'),hs=[],ents=[];
+  all('horses').forEach((h,i)=>{const n={...h,coggins:addD(T,-30-Math.floor(rnd()*280)),vaccines:addD(T,-20-Math.floor(rnd()*130))};if(h.id==='h19')n.coggins=addD(T,-372);if(h.id==='h17')n.healthCert=addD(T,-2);S.horses.set(n.id,n);hs.push(n)});
+  const shows=[{id:'sh1',name:'Pine Hollow Schooling Show',venue:'Pine Hollow Equestrian Park',start:addD(T,-13),end:addD(T,-13),rating:'Local',closes:addD(T,-20),classFee:25,officeFee:20,stallFee:0,haul:75,dayFee:75,braidFee:0,outOfState:false,notes:'Day show. Trailer leaves 6:30.'},
+    {id:'sh2',name:'Red Clay Classic',venue:'Red Clay Show Grounds',start:addD(T,5),end:addD(T,7),rating:'B',closes:addD(T,1),classFee:40,officeFee:45,stallFee:150,haul:150,dayFee:90,braidFee:65,outOfState:false,notes:'Horses ship the afternoon before.'},
+    {id:'sh3',name:'Magnolia Winter Series I',venue:'Magnolia Horse Park',start:addD(T,20),end:addD(T,23),rating:'A',closes:addD(T,12),classFee:60,officeFee:65,stallFee:225,haul:350,dayFee:100,braidFee:85,outOfState:true,notes:'Out of state: health certificates within 30 days.'}].map(x=>({...x,sample:true}));
+  shows.forEach(x=>S.shows.set(x.id,x));
+  const used={};const rider=(shid,lv,hid,pref)=>{const H=S.horses.get(hid);if(pref&&S.riders.get(pref))return S.riders.get(pref);return all('riders').filter(r=>r.level===LV[lv]&&!(used[shid]||new Set()).has(r.id)&&(!H.maxRiderKg||+r.weightKg<=+H.maxRiderKg)).sort(byName)[0]};
+  const les=hid=>all('leases').find(l=>l.horseId===hid&&l.kind==='full')?.riderId;
+  let k=0;const mk=(shid,hid,lv,classes,extra={})=>{const H=S.horses.get(hid);if(!H)return;const R=rider(shid,lv,hid,extra.pref);if(!R)return;(used[shid]=used[shid]||new Set()).add(R.id);const sh=S.shows.get(shid);
+    ents.push({id:'en'+(++k),showId:shid,riderId:R.id,horseId:hid,division:LV[lv],classes,days:showDates(sh).length,braid:!!extra.braid,place:extra.place||'',notes:'',created:addD(sh.closes,-3),sample:true})};
+  mk('sh1','h1',0,3,{place:'1st'});mk('sh1','h14',0,3,{place:'3rd'});mk('sh1','h2',1,3,{place:'Champion'});mk('sh1','h13',1,3,{place:'4th'});mk('sh1','h7',2,4,{place:'2nd'});mk('sh1','h15',1,3,{place:'No placing'});mk('sh1','h3',2,4,{place:'Reserve champion'});
+  mk('sh2','h17',4,5,{pref:les('h17'),braid:true});mk('sh2','h33',3,4,{pref:les('h33'),braid:true});mk('sh2','h16',2,4,{braid:true});mk('sh2','h19',3,4);mk('sh2','h4',3,4,{braid:true});mk('sh2','h3',2,4);mk('sh2','h35',2,3);
+  mk('sh3','h17',4,6,{pref:les('h17'),braid:true});mk('sh3','h33',3,5,{pref:les('h33'),braid:true});mk('sh3','h4',4,5,{braid:true});mk('sh3','h35',2,4);
+  ents.forEach(e=>S.entries.set(e.id,e));
+  const pays=[];ents.filter(e=>e.showId==='sh1').forEach((e,i)=>{if(i===5)return;const R=S.riders.get(e.riderId),amt=entryCost(e).total;pays.push({id:'pys'+i,date:addD(T,-10+i),at:addD(T,-10+i)+'T12:00:00',payer:R.name,acct:'r:'+R.id,amount:amt,method:i%2?'ACH':'Card',brand:i%2?undefined:'Visa',last4:i%2?'6789':'4242',acctType:i%2?'Checking':undefined,test:true,status:'paid',auth:'AUTH-S'+i,allocs:[{type:'show',id:e.id,label:`${shName(S.shows.get(e.showId))}: ${nm('horses',e.horseId)}`,amount:amt}],sample:true})});
+  pays.forEach(p=>S.payments.set(p.id,p));
+  return[...hs.map(h=>['horses',h]),...shows.map(x=>['shows',x]),...ents.map(e=>['entries',e]),...pays.map(p=>['payments',p])];
+}
+async function loadShowSample(){const recs=sampleShows();render();const f=await writeAll(recs);toast(f?`Shows added, but ${f} records didn't save.`:`Added ${S.shows.size} sample shows and ${S.entries.size} entries.`)}
 /* ---------- billing & finance ---------- */
 const LKINDS=['Private','Semi-private','Group','Training ride','Hack','Clinic'];
 const prices=()=>({...PRESETS.generic.prices,...((PRESETS[PROF?.preset]||{}).prices||{}),...(PROF?.prices||{})});
@@ -533,6 +643,7 @@ function accounts(){
   all('riders').forEach(r=>{const a=key('r:'+r.id,r.name);a.riderId=r.id;const o=(byR[r.id]||0)-allocSum('lessons',r.id);a.items.push({type:'lessons',id:r.id,label:'Riding lessons',owed:o})});
   all('leases').forEach(l=>{const a=key('r:'+l.riderId,lessee(l));a.items.push({type:'lease',id:l.id,label:`${LKIND[l.kind]} of ${nm('horses',l.horseId)}`,owed:owed(l)})});
   const rn=new Map(all('riders').map(r=>[r.name.toLowerCase(),r.id]));
+  all('entries').forEach(e=>{const sh=S.shows.get(e.showId);if(!sh||(sh.end||sh.start)>today()||e.place==='Scratched')return;const a=key('r:'+e.riderId,nm('riders',e.riderId));a.items.push({type:'show',id:e.id,label:`${sh.name}: ${nm('horses',e.horseId)}`,owed:entryCost(e).total-allocSum('show',e.id)})});
   all('rentals').forEach(r=>{const rid=rn.get(String(r.owner).toLowerCase()),a=rid?key('r:'+rid,r.owner):key('o:'+String(r.owner).toLowerCase(),r.owner);a.items.push({type:'stall',id:r.id,label:`Stall ${nm('stalls',r.stallId)} · ${r.horse}`,owed:owed(r)})});
   A.forEach(a=>{a.bal=a.items.reduce((t,i)=>t+Math.max(0,i.owed),0)});return A;
 }
@@ -540,10 +651,12 @@ function revenue(m){
   const lc=lessonCharges().filter(c=>ym(c.date)===m).reduce((t,c)=>t+c.amount,0);
   const rb=all('rentals').filter(r=>monthsOf(r).includes(m)).reduce((t,r)=>t+(+r.rate||0),0);
   const lb=all('leases').filter(l=>monthsOf(l).includes(m)).reduce((t,l)=>t+(+l.rate||0),0);
+  const sb=all('entries').filter(e=>{const sh=S.shows.get(e.showId);return sh&&(sh.end||sh.start)<=today()&&ym(sh.end||sh.start)===m}).reduce((t,e)=>t+entryCost(e).total,0);
   const inM=x=>String(x.date||'').slice(0,7)===m,sum=a=>a.reduce((t,x)=>t+(+x.amount||0),0);
+  const csh=sum(paidPays().filter(inM).flatMap(p=>(p.allocs||[]).filter(a=>a.type==='show')));
   const cl=sum(paidPays().filter(inM).flatMap(p=>(p.allocs||[]).filter(a=>a.type==='lessons')));
   const cr=sum(all('rentals').flatMap(r=>(r.payments||[]).filter(inM))),cs=sum(all('leases').flatMap(l=>(l.payments||[]).filter(inM)));
-  return{m,lessons:lc,stalls:rb,leases:lb,billed:lc+rb+lb,coll:{lessons:cl,stalls:cr,leases:cs},collected:cl+cr+cs};
+  return{m,lessons:lc,stalls:rb,leases:lb,shows:sb,billed:lc+rb+lb+sb,coll:{lessons:cl,stalls:cr,leases:cs,shows:csh},collected:cl+cr+cs+csh};
 }
 const payDesc=p=>p.method==='Card'?`${p.brand||'Card'} ••${p.last4}`:p.method==='ACH'?`ACH ${p.acctType||''} ••${p.last4}`:p.method;
 function vBilling(){
@@ -556,8 +669,8 @@ function vBilling(){
   const cell=(v,c)=>`${money(v)}${c!=null?`<br><span class="note">${money(c)} in</span>`:''}`;
   return `<p class="testmode"><b>Test mode.</b> Card and ACH payments are simulated. No real card or bank details are stored or charged; Stripe would replace this in production.</p>
   <div class="sec"><h2>Billing and finance</h2><div class="kpis"><div><b>${money(cur.billed)}</b><span>billed in ${esc(mName(M))}</span></div><div><b>${money(cur.collected)}</b><span>collected in ${esc(mName(M))}</span></div><div class="${tot?'bad':''}"><b>${money(tot)}</b><span>outstanding, ${accs.filter(a=>a.bal>0).length} accounts</span></div><div><b>${money(cur.lessons)}</b><span>lessons this month</span></div></div></div>
-  <div class="sec"><h2>Revenue by source</h2><p class="legend"><span class="lg src1">Riding lessons</span><span class="lg src2">Stall rent</span><span class="lg src3">Horse leases</span><span class="note">Billed each month; "in" is what was collected. Riding lessons count from the first lesson booked in Bridlewise${(()=>{const f=all('lessons').map(l=>l.date).sort()[0];return f?` (${esc(dmy(f))})`:''})()}.</span></p>
-  <div class="scroll"><table class="stack rev"><thead><tr><th>Month</th><th>Riding lessons</th><th>Stall rent</th><th>Horse leases</th><th>Total billed</th><th>Collected</th><th class="barc">Mix</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td><b>${esc(mName(r.m))}</b>${r.m===M?'<br><span class="note">to date</span>':''}</td><td>${cell(r.lessons,r.coll.lessons)}</td><td>${cell(r.stalls,r.coll.stalls)}</td><td>${cell(r.leases,r.coll.leases)}</td><td><b>${money(r.billed)}</b></td><td>${money(r.collected)}</td><td class="barc"><div class="rbar" style="width:${Math.round(r.billed/mx*100)}%"><i class="src1" style="flex:${r.lessons}"></i><i class="src2" style="flex:${r.stalls}"></i><i class="src3" style="flex:${r.leases}"></i></div></td></tr>`).join('')}</tbody></table></div>
+  <div class="sec"><h2>Revenue by source</h2><p class="legend"><span class="lg src1">Riding lessons</span><span class="lg src2">Stall rent</span><span class="lg src3">Horse leases</span><span class="lg src4">Shows</span><span class="note">Billed each month; "in" is what was collected. Riding lessons count from the first lesson booked in Bridlewise${(()=>{const f=all('lessons').map(l=>l.date).sort()[0];return f?` (${esc(dmy(f))})`:''})()}.</span></p>
+  <div class="scroll"><table class="stack rev"><thead><tr><th>Month</th><th>Riding lessons</th><th>Stall rent</th><th>Horse leases</th><th>Shows</th><th>Total billed</th><th>Collected</th><th class="barc">Mix</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td><b>${esc(mName(r.m))}</b>${r.m===M?'<br><span class="note">to date</span>':''}</td><td>${cell(r.lessons,r.coll.lessons)}</td><td>${cell(r.stalls,r.coll.stalls)}</td><td>${cell(r.leases,r.coll.leases)}</td><td>${cell(r.shows,r.coll.shows)}</td><td><b>${money(r.billed)}</b></td><td>${money(r.collected)}</td><td class="barc"><div class="rbar" style="width:${Math.round(r.billed/mx*100)}%"><i class="src1" style="flex:${r.lessons}"></i><i class="src2" style="flex:${r.stalls}"></i><i class="src3" style="flex:${r.leases}"></i><i class="src4" style="flex:${r.shows}"></i></div></td></tr>`).join('')}</tbody></table></div>
   ${kinds.length?`<h3 class="bh">Riding lessons in ${esc(mName(M))}</h3><table class="stack"><thead><tr><th>Type</th><th>Rider places</th><th>Price</th><th>Billed</th></tr></thead><tbody>${kinds.map(x=>`<tr><td>${esc(x.k)}</td><td>${x.n}</td><td>${money(priceOf(x.k))}</td><td>${money(x.amt)}</td></tr>`).join('')}</tbody></table>`:''}</div>
   <div class="sec"><h2>Accounts owing</h2>${owing.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>For</th><th>Balance</th><th></th></tr></thead><tbody>${owing.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${a.items.filter(i=>i.owed>0).map(i=>`${esc(i.label)} ${money(i.owed)}`).join('<br>')}</td><td><b style="color:var(--acc)">${money(a.bal)}</b></td><td><button class="sm pri" data-act="charge" data-id="${esc(a.key)}">Take payment</button> <button class="sm" data-act="stmt" data-id="${esc(a.key)}">Statement</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Nobody owes anything.</p>'}</div>
   <div class="sec"><h2>Recent payments</h2>${pays.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Payer</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>${pays.map(p=>`<tr class="click" data-act="receipt" data-id="${esc(p.id)}"><td>${esc(dmy(p.date))}</td><td>${esc(p.payer)}</td><td>${esc(payDesc(p))}</td><td>${money(p.amount)}</td><td>${p.status==='paid'?'<span class="tag ok">Paid</span>':`<span class="tag rest">${esc(p.reason||'Declined')}</span>`}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">No payments taken in Billing yet. Stall rent and lease payments recorded on those tabs count in the totals above.</p>${S.lessons.size?'<button data-act="paysample">Add sample lesson payments</button>':''}`}</div>`;
@@ -771,14 +884,15 @@ async function loadStallSample(){const recs=sampleStalls();recs.forEach(([c,o])=
 
 /* ---------- forms ---------- */
 const SCH={
- horses:{one:'horse',f:[['name','Name','text',1],['type','Type','select',TYPES],['breed','Breed and colour','text'],['age','Age (years)','number'],['levels','Suitable for','checks',LV],['maxLessons','Max sessions a day','number'],['maxMinutes','Max ridden minutes a day','number'],['maxRiderKg','Rider weight limit (kg)','number'],['leaseFee','Full lease price a month ($), blank if not for lease','number'],['active','In work','bool'],['notes','Notes: tack, quirks, feeding','area']]},
+ horses:{one:'horse',f:[['name','Name','text',1],['type','Type','select',TYPES],['breed','Breed and colour','text'],['age','Age (years)','number'],['levels','Suitable for','checks',LV],['maxLessons','Max sessions a day','number'],['maxMinutes','Max ridden minutes a day','number'],['maxRiderKg','Rider weight limit (kg)','number'],['leaseFee','Full lease price a month ($), blank if not for lease','number'],['coggins','Coggins test date','date'],['vaccines','Last flu/rhino vaccine','date'],['healthCert','Health certificate date','date'],['active','In work','bool'],['notes','Notes: tack, quirks, feeding','area']]},
  riders:{one:'rider',f:[['name','Name','text',1],['level','Level','select',LV],['trainerId','Regular trainer','trainer'],['weightKg','Weight (kg), for horse limits','number'],['contact','Phone or email','text'],['notes','Notes','area']]},
  trainers:{one:'trainer',f:[['name','Name','text',1],['levels','Teaches','checks',LV],['contact','Phone or email','text'],['notes','Notes','area']]},
  arenas:{one:'arena',f:[['name','Name','text',1],['kind','Type','select',['Indoor','Outdoor','Jumping ring','Dressage arena','Round pen','Trail']],['capacity','Max riders at once (default 5)','number'],['notes','Notes: surface, lights','area']]},
  stalls:{one:'stall',f:[['name','Stall name or number','text',1],['barn','Barn','text'],['size','Size','select',SIZES],['baseRate','Base rent a month ($), before livery','number'],['maint','Condition','select',[['','Ready to let'],['maint','Under maintenance']]],['features','Features','checks',FEAT],['notes','Notes','area']]},
+ shows:{one:'show',f:[['name','Show name','text',1],['venue','Venue','text'],['start','First day','date'],['end','Last day','date'],['rating','Rating','select',SHOWRT],['closes','Entries close','date'],['classFee','Entry fee per class ($)','number'],['officeFee','Office fee per rider ($)','number'],['stallFee','Show stall per horse ($)','number'],['haul','Hauling per horse ($)','number'],['dayFee','Trainer day fee per rider ($)','number'],['braidFee','Braiding per day ($)','number'],['outOfState','Crosses state lines (health certificates needed)','bool'],['notes','Notes: schedule, warm-up, what to pack','area']]},
  meds:{one:'medication',f:[['horseId','Horse','horse'],['drug','Medication or treatment','text',1],['dose','Dose','text'],['route','Route','select',['Oral','Injection','Topical','Eye or ear','Poultice or dressing','Other']],['freq','Frequency','select',FREQ],['start','Start date','date'],['end','End date (blank if ongoing)','date'],['restriction','Work restriction','select',RESTR],['vet','Prescribed by','text'],['notes','Notes','area']]}
 };
-const DEF={stalls:()=>({barn:all('stalls').map(x=>x.barn).filter(Boolean).sort().pop()||'Barn A',size:'Standard',features:[],baseRate:450,maint:''}),horses:()=>({type:'Horse',levels:LV.slice(0,3),active:true,...TDEF.Horse}),riders:()=>({level:LV[0],trainerId:st.as||''}),trainers:()=>({levels:LV.slice()}),arenas:()=>({kind:'Indoor',capacity:5}),meds:()=>({freq:'Once daily',route:'Oral',start:st.date,restriction:'none',horseId:st.hfilter||''})};
+const DEF={shows:()=>({start:addD(today(),14),end:addD(today(),15),closes:addD(today(),7),rating:'Local',classFee:30,officeFee:25,stallFee:0,haul:100,dayFee:85,braidFee:0,outOfState:false}),stalls:()=>({barn:all('stalls').map(x=>x.barn).filter(Boolean).sort().pop()||'Barn A',size:'Standard',features:[],baseRate:450,maint:''}),horses:()=>({type:'Horse',levels:LV.slice(0,3),active:true,...TDEF.Horse}),riders:()=>({level:LV[0],trainerId:st.as||''}),trainers:()=>({levels:LV.slice()}),arenas:()=>({kind:'Indoor',capacity:5}),meds:()=>({freq:'Once daily',route:'Oral',start:st.date,restriction:'none',horseId:st.hfilter||''})};
 function field([k,l,t,o],v){
   if(t==='select')return `<label>${l}<select name="${k}">${o.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}"${val===v?' selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
   if(t==='horse')return `<label>${l}<select name="${k}" required><option value="">Choose a horse</option>${all('horses').sort(byName).map(h=>`<option value="${esc(h.id)}"${h.id===v?' selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`;
@@ -788,10 +902,11 @@ function field([k,l,t,o],v){
   if(t==='area')return `<label>${l}<textarea name="${k}">${esc(v)}</textarea></label>`;
   return `<label>${l}<input name="${k}" type="${t}"${t==='number'?' min="0" inputmode="decimal"':''} value="${esc(v)}"${o===1?' required':''}></label>`;
 }
-const frm=$('#frm'),dlg=$('#dlg');
+const frm=$('#frm'),dlg=$('#dlg');dlg.addEventListener('close',()=>{frm.oninput=null;frm.onchange=null});
 function openForm(c,id){
   const sc=SCH[c],o=id?S[c].get(id):{id:uid(),...DEF[c]()};if(!o)return;
   frm.innerHTML=`<h2 tabindex="-1" autofocus>${id?'Edit':'New'} ${sc.one}</h2><div class="g2">${sc.f.filter(f=>!['checks','area'].includes(f[2])).map(f=>field(f,o[f[0]])).join('')}</div>${sc.f.filter(f=>['checks','area'].includes(f[2])).map(f=>field(f,o[f[0]])).join('')}<p id="ferr" class="note" style="color:var(--acc)"></p><div class="acts">${id?'<button type="button" class="del" data-x="del">Delete</button>':''}<button type="button" data-x="cancel">Cancel</button><button class="pri">Save</button></div>`;
+  frm.onchange=null;
   frm.oninput=e=>{if(c==='horses'&&e.target.name==='type'){const t=TDEF[e.target.value];Object.entries(t).forEach(([k,v])=>frm.elements[k].value=v);$('#ferr').textContent=`Limits set to ${e.target.value.toLowerCase()} defaults; adjust if needed.`}};
   frm.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')dlg.close();if(x==='del'){dlg.close();remove(c,id,`Deleted ${o.name||o.drug||sc.one}`)}};
   frm.onsubmit=e=>{e.preventDefault();const n={...o};
@@ -802,6 +917,7 @@ function openForm(c,id){
       else n[k]=el.value.trim();
       if((opt===1||t==='horse')&&!n[k]){$('#ferr').textContent='Please fill in '+sc.f.find(f=>f[0]===k)[1].toLowerCase()+'.';el.focus();return}}
     if(c==='meds'&&!n.start){n.start=today()}
+    if(c==='shows'){if(!n.start){$('#ferr').textContent='Enter the first day of the show.';return}if(!n.end||n.end<n.start)n.end=n.start}
     if(c==='meds'&&n.end&&n.end<n.start){$('#ferr').textContent='End date is before the start date.';return}
     dlg.close();save(c,n,`Saved ${n.name||n.drug}`)};
   if(me()&&c!=='riders')lockForm(`${o.name||o.drug||'Record'} (view only)`);
@@ -953,6 +1069,12 @@ document.addEventListener('click',async e=>{
   else if(act==='newlease')openLease(null,id?{horseId:id}:{});
   else if(act==='lpay')openPay(id,'leases');
   else if(act==='charge')openCharge(id);
+  else if(act==='show'){st.showId=id;render();scrollTo(0,0)}
+  else if(act==='showback'){st.showId='';render()}
+  else if(act==='entry')openEntry(id);
+  else if(act==='newentry')openEntry(null,id?{showId:id}:(st.view==='shows'&&st.showId?{showId:st.showId}:{}));
+  else if(act==='showsample'){a.disabled=true;await loadShowSample()}
+  else if(act==='copyshow'){const sh=S.shows.get(id);if(!sh)return;const es=all('entries').filter(e=>e.showId===id&&e.place!=='Scratched');const txt=`${sh.name}, ${nice(sh.start)}${sh.end&&sh.end!==sh.start?' to '+nice(sh.end):''}${sh.venue?' at '+sh.venue:''}\n`+es.map(e=>`${nm('riders',e.riderId)} on ${nm('horses',e.horseId)}: ${e.division}, ${e.classes} classes`).join('\n')+`\nTrailer: ${[...new Set(es.map(e=>nm('horses',e.horseId)))].join(', ')}`;try{await navigator.clipboard.writeText(txt);toast('Show plan copied')}catch(err){toast('Copying is blocked here')}}
   else if(act==='receipt')openReceipt(id);
   else if(act==='stmt')openStatement(id);
   else if(act==='prices')openPrices();
@@ -1075,6 +1197,7 @@ function buildSample(){
    {id:'m7',horseId:'h16',drug:'Wormer (ivermectin)',dose:'1 syringe',route:'Oral',freq:'Single dose',start:D(3),end:D(3),restriction:'none',vet:'',notes:'Spring worming round',log:[]}].forEach(m=>add('meds',m));
   sampleStalls().forEach(([c,o])=>S[c].set(o.id,o));
   sampleLeases().forEach(([c,o])=>S[c].set(o.id,o));
+  sampleShows();
   genLessons(-6,13,false);
   samplePayments().forEach(([c,o])=>S[c].set(o.id,o));
   // Two deliberate conflicts today, to show the checks working
