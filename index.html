@@ -155,7 +155,7 @@ body[data-view=schedule] #fab{display:block}body.disp #fab{display:none!importan
 .stall.maint{background:repeating-linear-gradient(45deg,var(--sand) 0 8px,var(--card) 8px 16px);color:var(--mut)}
 .owe{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:9px;padding:1px 7px}
 @media(max-width:600px){.barn{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.stall{min-height:88px}}
-.demo{margin:0;padding:8px 16px;text-align:center;font-size:14px;font-weight:600;background:var(--sand);color:var(--ink);border-bottom:1px solid var(--line)}body.disp .demo{display:none}
+.demo{margin:6px 0 0;font-size:13px;font-style:italic;color:var(--mut)}body.disp .demo{display:none}
 .brand{display:flex;gap:14px;align-items:flex-start}.logo{width:38px;height:48px;flex:none;margin-top:2px}@media(max-width:600px){.logo{width:30px;height:38px}}
 .punch .farm{color:#fff;font-weight:700;font-size:17px}
 .punch{margin:2px 0 0;font:500 16px Barlow,sans-serif;letter-spacing:.02em;color:#e6d3bd}#status:empty{display:none}
@@ -166,8 +166,8 @@ header h1 small{display:block;font:400 15px Barlow,sans-serif;color:#e6d3bd;marg
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="band"><div class="wrap top"><div class="brand"><svg class="logo" viewBox="22 14 74 92" aria-hidden="true"><path d="M38 22 V98 M38 22 H64 a18 18 0 0 1 0 36 H38 M38 58 H68 a20 20 0 0 1 0 40 H38" fill="none" stroke="#f1e7d6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="58" r="10" fill="#3b2416" stroke="#e8334f" stroke-width="6"/></svg><div><h1>Bridlewise</h1><p class="punch">Run your barn on a light rein.</p><p id="status"></p><p id="who"></p></div></div>
 <nav id="nav"><a href="#schedule">Schedule</a><a href="#horses">Horses</a><a href="#people">Riders &amp; trainers</a><a href="#arenas">Arenas</a><a href="#health">Health &amp; meds</a><a href="#stalls">Stalls</a><a href="#admin">Admin</a></nav></div></header>
-<p id="demo" class="demo" hidden></p><main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
-<footer class="wrap foot">Powered by <a href="https://cahoottechnologies.com" target="_blank" rel="noopener">Cahoot Technologies, Inc.</a> · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.<span id="store"></span></footer>
+<main class="wrap"><div id="tools" class="tools"></div><div id="view"><div class="empty"><h2>This preview can't run the app</h2><p>The iPad Files preview shows the page but doesn't run it. Open Bridlewise from its web address in Safari instead.</p></div></div></main>
+<footer class="wrap foot">Powered by <a href="https://cahoottechnologies.com" target="_blank" rel="noopener">Cahoot Technologies, Inc.</a> · Bookings pass <b>Bridlewise checks</b> for horse workload, rider weight, medication and arena limits.<span id="store"></span><p id="demo" class="demo" hidden></p></footer>
 <dialog id="dlg"><form id="frm" class="f" novalidate></form></dialog>
 <button id="fab" class="pri" data-act="quick" aria-label="Book a class">+ Book</button>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" class="sm">Undo</button></div>
