@@ -168,16 +168,34 @@ Scratched entries cost nothing. Amounts are rounded to cents.
 - **Accessible.** Labelled controls, keyboard use, colour isn't the only signal.
 - **Fast.** The day board renders in under 1 second for a farm with about 60 horses and about 200 lessons a week.
 
-## 7. Production build order
-1. **Accounts and farms:** sign-in, one farm per account, invite trainers, roles.
-2. **Core:** horses, people, arenas, schedule and lesson checks (sections 4.1 and 4.2).
-3. **Health, stalls and leasing.**
-4. **Shows:** entry checks and costs (sections 4.3 and 4.4).
-5. **Billing:** Stripe in test mode first, then live after approval.
-6. **Display mode, backup and restore, rider portal.**
-7. **AI extras (Gemini):** for example, reading a photo of a handwritten schedule, or summarising a horse's history.
+## 7. Packages (draft)
 
-## 8. How to use this spec with AI tools
+There are three tiers. The names are agreed; **prices and the exact feature split are drafts** to confirm with the first customers. The target is about $300 a month for a typical lesson-and-show barn.
+
+| Tier | For | Includes |
+|---|---|---|
+| **Paddock** | Small lesson barns | Schedule and Bridlewise checks, horses (with photos), people, arenas, health and farrier, display mode |
+| **Canter** | Busy lesson and livery yards | Paddock, plus stalls and rentals, leasing, lesson and board billing with Stripe, statements |
+| **Grand Prix** | Show barns | Canter, plus shows (entries, show checks, costs, trainers going, transport), revenue drill-down, rider/owner portal, staff tasks |
+
+- A farm's tier is stored on the farm record.
+- **The server enforces the tier** (a feature outside the tier returns "not in your plan"). The UI only hides or explains what's locked.
+- Every tier gets the core Bridlewise checks. Show checks come with Grand Prix.
+
+## 8. Roadmap
+
+| Phase | Scope | Done when |
+|---|---|---|
+| **1. Farms, sign-in and tiers** | Farm (tenant) creation, roles (admin, trainer, display), invites, tier stored and enforced, AWS dev stack (see ARCHITECTURE.md) | A new farm is onboarded with a tier and its admin can sign in; another farm's data is unreachable |
+| **2. Schedule and Bridlewise checks** | Trainers, riders, horses, arenas, day board, quick booking, lesson checks (4.1), one-tap fixes (4.2) | The rules module passes tests that match the prototype's behaviour |
+| **3. Horses, leases, stalls and health** | Horse records and photos (S3), leases, stalls and rentals, medications, vet and **farrier** schedules | – |
+| **4. Shows** | Shows, entries, divisions, show checks (4.3), costs (4.4), trainers going, **transport/trailer planning**, results, class schedule | – |
+| **5. Billing and Stripe** | Lesson, board, lease and show billing (section 5), Stripe test mode, then live; SaaS subscription billing for the tiers | – |
+| **6. Staff tasks and upkeep** | Daily chores, **feed schedules**, shifts, facility maintenance | – |
+
+New ideas go into this file first, then into code.
+
+## 9. How to use this spec with AI tools
 - **Google AI Studio:** paste sections 0–3 and the module you're working on. Ask for **one screen or module at a time**, and say *"Follow the rules in SPEC.md exactly; don't invent new rules."*
 - **Claude Code:** works in this repo against this file and `ARCHITECTURE.md`.
 - **Both:** any rule change goes into this file first, then into code.

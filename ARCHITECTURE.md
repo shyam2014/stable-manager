@@ -101,4 +101,4 @@ Keep Lambdas **outside a VPC** unless there's a specific need.
 2. CDK stack: S3, CloudFront, Cognito, API, DynamoDB and budget alarms in **dev**.
 3. Sign-in, farm creation and trainer invites.
 4. Port the schedule, horses, people and arenas modules to the API.
-5. The remaining modules, in the order in SPEC.md section 7.
+5. The remaining modules, in the order in SPEC.md section 8.
