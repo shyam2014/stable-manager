@@ -1,7 +1,9 @@
 # Bridlewise (stable-manager)
 
-Farm management for riding schools, livery yards and show barns, by Cahoot Technologies, Inc.
+This was an early prototype. It has been retired: Bridlewise now lives at
+**[getbridlewise.com](https://getbridlewise.com/)**.
 
-- `index.html`: the working prototype (single file, sample data only).
-- [SPEC.md](SPEC.md): what it does, its data model and the Bridlewise checks rules. Start here.
-- [ARCHITECTURE.md](ARCHITECTURE.md): the planned low-cost AWS production setup and cost estimates.
+The site that was published from this repository (shyam2014.github.io/stable-manager) now sends
+every visitor to getbridlewise.com: `index.html` and `404.html` are redirect pages, so any old link,
+including ones like `#schedule`, lands there. The prototype itself remains in this repository's
+history.
